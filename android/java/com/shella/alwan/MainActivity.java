@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false); // lets the turn chime play without a tap first
         s.setTextZoom(100);
         web.setWebViewClient(new WebViewClient());
-        web.addJavascriptInterface(new Bridge(this), "Android");
+        web.addJavascriptInterface(new Bridge(this, web), "Android");
         setContentView(web);
 
         // The page is served from a fixed https origin so its saved name and player id survive restarts.
@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        Updater.resume(this, web);
     }
 
     @Override

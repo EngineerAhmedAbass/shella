@@ -12,9 +12,17 @@ import android.webkit.JavascriptInterface;
 /** Functions the game page can call as window.Android.*. */
 final class Bridge {
     private final Activity activity;
+    private final android.webkit.WebView web;
 
-    Bridge(Activity activity) {
+    Bridge(Activity activity, android.webkit.WebView web) {
         this.activity = activity;
+        this.web = web;
+    }
+
+    /** Downloads the new APK inside the app and opens the installer (see Updater). */
+    @JavascriptInterface
+    public void installUpdate(String url) {
+        Updater.start(activity, web, url);
     }
 
     @JavascriptInterface

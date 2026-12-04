@@ -98,6 +98,8 @@ input::placeholder{color:rgba(245,233,200,.4)}
 .seat .av.emo{font-size:1.65rem;font-family:sans-serif}
 .seat.turn .av.emo{background:radial-gradient(circle at 35% 30%,#fff3c4,#e2c15a 70%)}
 .lbl-av{font-size:.9rem;color:var(--muted);font-weight:700}
+.upbar{height:10px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden;margin:4px 0 12px;border:1px solid var(--line)}
+.upbar i{display:block;height:100%;background:var(--gold);transition:width .3s}
 .avpick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:6px}
 .avopt{aspect-ratio:1;border-radius:50%;border:2px solid transparent;background:none;cursor:pointer;padding:0;transition:transform .15s;opacity:.82}
 .avopt img{width:100%;height:100%;border-radius:50%;display:block}
@@ -547,13 +549,32 @@ function overHTML(){
 }
 function updateHTML(){
   if(!update)return "";
+  const st=update.state,pct=update.pct;
+  const inApp=native&&native.installUpdate;
+  let body,btns;
+  if(st==="dl"){
+    body=`<p class="muted">بنحمّل النسخة ${update.version}… ${pct>=0?pct+"%":""}</p><div class="upbar"><i style="width:${pct>=0?pct:30}%"></i></div>`;
+    btns=`<button class="btn small" data-act="later">كمّل لعب، وهيكمل التحميل</button>`;
+  }else if(st==="perm"){
+    body=`<p class="muted">أول مرة بس: أندرويد هيطلب منك تسمح للعبة إنها تسطّب تحديثاتها. فعّل <b>"السماح من هذا المصدر"</b> وارجع، والتحديث هيكمل لوحده.</p>`;
+    btns=`<button class="btn small" data-act="later">بعدين</button>`;
+  }else if(st==="install"){
+    body=`<p class="muted">اضغط <b>"تحديث"</b> في الشاشة اللي ظهرت، واللعبة هتفتح بالنسخة الجديدة.</p>`;
+    btns=`<button class="btn primary" data-act="update">مظهرتش؟ جرّب تاني</button><button class="btn small" data-act="later">بعدين</button>`;
+  }else if(st==="err"){
+    body=`<p class="muted">التحميل موقف. اتأكد إن النت شغال وجرّب تاني.</p>`;
+    btns=`<button class="btn primary" data-act="update">جرّب تاني</button><button class="btn small" data-act="updatebrowser">حمّلها من المتصفح</button>`;
+  }else{
+    body=`<p class="muted">النسخة ${update.version} نزلت. ${inApp?"هتتحمّل وتتسطّب من جوه اللعبة":"حمّلها وسطّبها فوق النسخة اللي عندك"}، وهتفضل بياناتك زي ما هي.</p>`;
+    btns=`<button class="btn primary" data-act="update">حدّث دلوقتي</button><button class="btn small" data-act="later">بعدين</button>`;
+  }
   return `<div class="sheet-bg" data-act="later"><div class="sheet" role="dialog" aria-label="تحديث جديد">
-    <h2>في نسخة جديدة من اللعبة</h2>
-    <p class="muted">النسخة ${update.version} نزلت. حمّلها وسطّبها فوق النسخة اللي عندك، وهتفضل بياناتك زي ما هي.</p>
-    <button class="btn primary" data-act="update">حمّل التحديث</button>
-    <button class="btn small" data-act="later">بعدين</button>
+    <h2>في نسخة جديدة من اللعبة</h2>${body}${btns}
   </div></div>`;
 }
+// The app reports download and install progress here (see Updater.java).
+window.shellaUpdate=(state,pct)=>{if(!update&&pendingUpdate&&state!=="dl"){update=pendingUpdate;pendingUpdate=null;updateHidden=false}if(!update)return;update.state=state;update.pct=pct;if(state!=="dl"||!updateHidden)render()};
+let pendingUpdate=null,updateHidden=false;
 // On every launch: compare this app's version with the newest release on GitHub.
 async function checkUpdate(){
   if(!native||!native.versionCode)return;
@@ -728,8 +749,11 @@ function act(a,id){
   if(a==="sayone"){mutate(s=>ops.sayOne(s,myId));return}
   if(a==="catch"){mutate(s=>ops.catchOne(s,myId));return}
   if(a==="cancelwild"){pendingWild=null;render();return}
-  if(a==="update"){const u=update&&update.url;update=null;render();if(u&&native&&native.openUrl)native.openUrl(u);return}
-  if(a==="later"){update=null;render();return}
+  if(a==="update"){if(!update)return;
+    if(native&&native.installUpdate){updateHidden=false;update.state="dl";update.pct=0;render();native.installUpdate(update.url);return}
+    const u=update.url;update=null;render();if(native&&native.openUrl)native.openUrl(u);return}
+  if(a==="updatebrowser"){const u=update&&update.url;update=null;render();if(u&&native&&native.openUrl)native.openUrl(u);return}
+  if(a==="later"){if(update&&update.state==="dl"){pendingUpdate=update;updateHidden=true}update=null;render();return}
 }
 setInterval(()=>{tickTimer();botTick()},500);
 // Android back button: close the color picker first.
