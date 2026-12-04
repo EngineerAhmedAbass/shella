@@ -28,6 +28,8 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false); // lets the turn chime play without a tap first
         s.setTextZoom(100);
+        // Rooms on the local Wi-Fi are reached over plain ws:// from this https page.
+        if (android.os.Build.VERSION.SDK_INT >= 21) s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         web.setWebViewClient(new WebViewClient());
         web.addJavascriptInterface(new Bridge(this, web), "Android");
         setContentView(web);
@@ -59,6 +61,12 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         Updater.resume(this, web);
+    }
+
+    @Override
+    protected void onDestroy() {
+        LanServer.stop();
+        super.onDestroy();
     }
 
     @Override

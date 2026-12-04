@@ -14,9 +14,35 @@ final class Bridge {
     private final Activity activity;
     private final android.webkit.WebView web;
 
+    private final Lan lan;
+
     Bridge(Activity activity, android.webkit.WebView web) {
         this.activity = activity;
         this.web = web;
+        this.lan = new Lan(activity, web);
+    }
+
+    /** Makes this phone the server for a room on the local Wi-Fi. Returns {"ip","port"} or {"error"}. */
+    @JavascriptInterface
+    public String lanHost(String code, String owner) {
+        return lan.host(code, owner == null ? "" : owner);
+    }
+
+    @JavascriptInterface
+    public void lanUnhost() {
+        lan.unhost();
+    }
+
+    /** Looks for rooms on the Wi-Fi while the home screen is open; results arrive at window.shellaLan. */
+    @JavascriptInterface
+    public void lanDiscover(boolean on) {
+        lan.discover(on);
+    }
+
+    @JavascriptInterface
+    public String lanAddress() {
+        String ip = Lan.wifiAddress();
+        return ip == null ? "" : ip;
     }
 
     /** Downloads the new APK inside the app and opens the installer (see Updater). */

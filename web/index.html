@@ -48,6 +48,10 @@ input::placeholder{color:rgba(245,233,200,.4)}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1 1 140px}
 .panel{background:rgba(3,30,22,.55);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 1px 0 rgba(247,227,161,.12)}
+.notice.soft{background:rgba(0,0,0,.25);border-color:var(--line);color:var(--muted)}
+.lan-badge{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--gold);color:var(--gold-dark);font-weight:800;font-size:.85rem}
+.bigcode.ipcode{font-size:clamp(1.5rem,8vw,2.2rem);letter-spacing:.04em}
+.lan-room{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
 .notice{border-radius:10px;padding:10px 14px;background:rgba(168,18,58,.35);border:1px solid rgba(255,127,127,.5);font-size:.95rem;line-height:1.5}
 
 /* lobby */
@@ -193,6 +197,8 @@ const native=window.Android||null;
 
 let client=null,online=false,myId=null;
 let roomCode=null,room=null,roomLoaded=false,loadTimer=null,joinIntent=false;
+// Wi-Fi rooms: lan is set while in one ({host,port,ip,owner}); the room travels through the owner's phone instead of the internet.
+let lan=null,ws=null,lanOut=null,mqttUp=false,lanRooms=[],lanLooking=false;
 let saidOne=false,pendingWild=null,update=null;
 const RELEASE_API="https://api.github.com/repos/EngineerAhmedAbass/shella/releases/tags/latest";
 let myName=store.get("shella.name")||"";
@@ -339,12 +345,13 @@ window.__shellaOps=ops; // used by the automated tests
 /* ---------- network ---------- */
 const newer=(a,b)=>!b||a.rev>b.rev||(a.rev===b.rev&&String(a.by)>String(b.by));
 function publish(s){
+  if(lan){lanSend(s?JSON.stringify(s):"");return}
   if(!client||!roomCode)return;
   client.publish(TOPIC+roomCode,s?JSON.stringify(s):"",{qos:1,retain:true});
 }
 function mutate(fn){
   if(!room){toast("مستني الاتصال بالأوضة…");return false}
-  if(!online){toast("مفيش نت دلوقتي — استنى لما يرجع");return false}
+  if(!online){toast(lan?"مش متصل بصاحب الأوضة — استنى شوية":"مفيش نت دلوقتي — استنى لما يرجع");return false}
   const s=JSON.parse(JSON.stringify(room));
   const out=fn(s);if(!out)return false;
   out.rev=(room.rev||0)+1;out.by=myId;out.updatedAt=Date.now();
@@ -360,6 +367,7 @@ function onState(code,payload){
   if(!payload.length){if(!room||first){room=null;render()}return}
   let s;try{s=JSON.parse(payload)}catch(e){return}
   if(!s||typeof s.rev!=="number"||!Array.isArray(s.players))return;
+  if(room&&s.code&&room.code&&s.code!==room.code)return; // a leftover state from some other room
   if(!newer(s,room)){
     // Someone published an older or losing state; the author of the winning one re-announces it.
     if(room&&room.by===myId&&!(s.rev===room.rev&&s.by===room.by))publish(room);
@@ -382,14 +390,15 @@ function onState(code,payload){
 function connect(){
   if(typeof mqtt==="undefined"){render();return}
   client=mqtt.connect(BROKER,{clientId:"shella_"+Math.random().toString(16).slice(2,12),clean:true,keepalive:30,reconnectPeriod:2500,connectTimeout:12000});
-  client.on("connect",()=>{online=true;if(roomCode)client.subscribe(TOPIC+roomCode,{qos:1});render()});
-  client.on("close",()=>{if(online){online=false;render()}});
-  client.on("offline",()=>{online=false;render()});
+  client.on("connect",()=>{mqttUp=true;if(!lan){online=true;if(roomCode)client.subscribe(TOPIC+roomCode,{qos:1})}render()});
+  client.on("close",()=>{mqttUp=false;if(!lan&&online){online=false;render()}});
+  client.on("offline",()=>{mqttUp=false;if(!lan){online=false;render()}});
   client.on("error",()=>{});
-  client.on("message",(topic,msg)=>onState(topic.slice(TOPIC.length),msg.toString()));
+  client.on("message",(topic,msg)=>{if(!lan)onState(topic.slice(TOPIC.length),msg.toString())});
 }
 function enterRoom(code){
   if(roomCode&&client)client.unsubscribe(TOPIC+roomCode);
+  lanLeave();online=mqttUp;
   roomCode=code;room=null;roomLoaded=false;store.set("shella.room",code);
   if(client&&online)client.subscribe(TOPIC+code,{qos:1});
   clearTimeout(loadTimer);
@@ -398,7 +407,8 @@ function enterRoom(code){
   render();
 }
 function exitRoom(){
-  if(roomCode&&client)client.unsubscribe(TOPIC+roomCode);
+  if(roomCode&&client&&!lan)client.unsubscribe(TOPIC+roomCode);
+  lanLeave();online=mqttUp;
   roomCode=null;room=null;joinIntent=false;store.set("shella.room",null);render();
 }
 function createRoom(){
@@ -407,6 +417,67 @@ function createRoom(){
   enterRoom(code);joinIntent=true;
   room={code,status:"lobby",host:myId,players:[{id:myId,name:myName,...myLook()}],waiting:[],msg:myName+" عمل الأوضة",rev:1,by:myId,updatedAt:Date.now(),round:0};
   roomLoaded=true;clearTimeout(loadTimer);publish(room);render();
+}
+
+/* ---------- rooms on the same Wi-Fi ---------- */
+// The owner's phone runs a small relay (LanServer.java) that keeps the room state like the online broker does.
+function lanConnect(){
+  if(!lan)return;
+  const me=lan;let sock;
+  try{sock=new WebSocket("ws://"+me.host+":"+me.port+"/")}catch(e){setTimeout(()=>{if(lan===me)lanConnect()},2000);return}
+  ws=sock;
+  sock.onopen=()=>{if(lan!==me)return sock.close();online=true;if(lanOut!=null){sock.send(lanOut);lanOut=null}render()};
+  sock.onmessage=e=>{
+    if(lan!==me)return;
+    const d=String(e.data);
+    // An empty message after we were in means the owner closed the room.
+    if(!d.length&&room&&!me.owner){toast("صاحب الأوضة قفلها");exitRoom();return}
+    if(d.length&&!roomLoaded){try{const c=JSON.parse(d).code;if(c)roomCode=c}catch(_){}}
+    onState(roomCode,d);
+  };
+  sock.onclose=()=>{if(ws===sock)ws=null;if(lan!==me)return;online=false;render();setTimeout(()=>{if(lan===me&&!ws)lanConnect()},2000)};
+  sock.onerror=()=>{};
+}
+function lanSend(text){if(ws&&ws.readyState===1)ws.send(text);else lanOut=text}
+function lanLeave(){
+  if(!lan)return;
+  const was=lan;lan=null;lanOut=null;
+  if(ws){const w=ws;ws=null;setTimeout(()=>{try{w.close()}catch(e){}},300)}
+  // Give the "room closed" message a moment to reach the others before the server stops.
+  if(was.owner&&native&&native.lanUnhost)setTimeout(()=>{if(!lan||!lan.owner)native.lanUnhost()},700);
+}
+function enterLan(info,code){
+  if(roomCode&&client&&!lan)client.unsubscribe(TOPIC+roomCode);
+  lanLeave();
+  lan=info;online=false;roomCode=code||"WIFI";room=null;roomLoaded=false;store.set("shella.room",null);
+  clearTimeout(loadTimer);lanConnect();render();
+}
+function createLanRoom(){
+  if(!native||!native.lanHost)return;
+  const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let code="";for(let i=0;i<CODE_LEN;i++)code+=A[Math.floor(Math.random()*A.length)];
+  let r={};try{r=JSON.parse(native.lanHost(code,myName))}catch(e){}
+  if(!r.port){toast("مقدرناش نفتح أوضة على الواي فاي — جرّب تاني");return}
+  if(!r.ip)toast("اتأكد إنك متوصل بواي فاي أو فاتح هوت سبوت");
+  enterLan({host:"127.0.0.1",port:r.port,ip:r.ip||"",owner:true},code);joinIntent=true;
+  room={code,status:"lobby",host:myId,lan:true,players:[{id:myId,name:myName,...myLook()}],waiting:[],msg:myName+" عمل الأوضة",rev:1,by:myId,updatedAt:Date.now(),round:0};
+  roomLoaded=true;publish(room);render();
+}
+function joinLan(host,port,code){
+  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(host)){toast("اكتب العنوان زي 192.168.1.5");return}
+  joinIntent=true;enterLan({host,port:port||47321,ip:host,owner:false},code);
+}
+window.shellaLan=list=>{lanRooms=Array.isArray(list)?list:[];if(!roomCode)render()};
+function lanHTML(){
+  if(!native||!native.lanHost)return "";
+  const list=lanRooms.length?lanRooms.map((r,i)=>`<button class="btn lan-room" type="button" data-act="lanjoin" data-id="${i}"><span>📶 أوضة ${esc(r.name||"")}</span><span class="code-pill">${esc(r.code||"")}</span></button>`).join("")
+    :`<p class="muted" style="margin:0">بندوّر على أوض… اتأكد إنك على نفس الواي فاي بتاع صاحب الأوضة.</p>`;
+  return `<div class="panel"><h2>أوض على نفس الواي فاي</h2>
+    <p class="muted" style="margin:0">من غير نت: كله يبقى على نفس الواي فاي (أو هوت سبوت موبايل واحد منكم).</p>
+    <button class="btn" type="button" data-act="lancreate">📶 اعمل أوضة على الواي فاي</button>
+    ${list}
+    <div class="field"><label for="in-ip">أو اكتب عنوان الأوضة اللي ظاهر عند صاحبها</label>
+      <div class="row"><input type="text" id="in-ip" inputmode="decimal" placeholder="192.168.1.5" dir="ltr" autocomplete="off"><button class="btn" type="button" data-act="lanip">ادخل</button></div></div>
+  </div>`;
 }
 
 /* ---------- UI ---------- */
@@ -434,7 +505,9 @@ function buzz(){chime();try{native&&native.vibrate?native.vibrate(150):navigator
 let toastT;function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
 function netNotice(){
   if(typeof mqtt==="undefined")return `<div class="notice">في مشكلة في تحميل اللعبة. اقفل التطبيق وافتحه تاني.</div>`;
-  if(!online)return `<div class="notice">بنحاول نتصل بالسيرفر… اتأكد إن النت شغال.</div>`;
+  if(lan&&!online)return `<div class="notice">بنحاول نوصل لصاحب الأوضة على الواي فاي…</div>`;
+  if(!online&&!lan&&roomCode)return `<div class="notice">بنحاول نتصل بالسيرفر… اتأكد إن النت شغال.</div>`;
+  if(!online&&!lan)return `<div class="notice soft">مفيش نت؟ تقدروا تلعبوا على نفس الواي فاي من تحت.</div>`;
   return "";
 }
 function rulesHTML(){
@@ -459,6 +532,7 @@ function lobbyHTML(){
         <div class="row"><input type="text" id="in-code" class="code-input" maxlength="${CODE_LEN}" placeholder="ABCDE" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="btn" type="button" data-act="join">ادخل</button></div>
       </div>
     </form>
+    ${lanHTML()}
     <div class="panel"><h2>إزاي تتلعب</h2>${rulesHTML()}</div>
   </div>`;
 }
@@ -473,11 +547,16 @@ function waitingHTML(){
   return `<div class="lobby-body">
     <div class="topbar"><button class="btn small" data-act="leave">خروج</button><span class="muted">أوضة الانتظار</span></div>
     ${netNotice()}
-    <div class="panel" style="align-items:center;text-align:center">
+    ${lan?`<div class="panel" style="align-items:center;text-align:center">
+      <span class="lan-badge">📶 أوضة على الواي فاي — من غير نت</span>
+      <span class="muted">صحابك يفتحوا اللعبة وهما على نفس الواي فاي، وهيلاقوا الأوضة تحت «أوض على نفس الواي فاي». أو يكتبوا العنوان ده:</span>
+      <div class="bigcode ipcode" dir="ltr">${esc(lan.ip||lan.host)}</div>
+      ${lan.owner?`<span class="muted" style="font-size:.85rem">خلّي اللعبة مفتوحة على موبايلك — الأوضة شغالة منه.</span>`:""}
+    </div>`:`<div class="panel" style="align-items:center;text-align:center">
       <span class="muted">ابعت الكود ده لصحابك عشان يدخلوا</span>
       <div class="bigcode">${esc(room.code)}</div>
       <div class="row" style="width:100%"><button class="btn small" data-act="share">شارك الكود</button><button class="btn small" data-act="copy">انسخ الكود</button></div>
-    </div>
+    </div>`}
     <div class="panel">
       <h2>اللاعيبة (${n}/${MAX_PLAYERS})</h2>
       <ul class="players-list">${room.players.map(p=>`<li><span><span class="li-av">${avOf(p)}</span> ${esc(p.name)}${p.id===myId?" (إنت)":""}</span>${p.bot?(inRoom?`<button class="btn small" data-act="rmbot" data-id="${esc(p.id)}" aria-label="شيل ${esc(p.name)}">شيل</button>`:'<span class="badge">بوت</span>'):p.id===hostOf(room)?'<span class="badge">صاحب الأوضة</span>':""}</li>`).join("")}</ul>
@@ -702,18 +781,20 @@ function render(){
   const ae=document.activeElement;const focusId=ae&&ae.id;const val=ae&&ae.tagName==="INPUT"?ae.value:null;
   let html,mode;
   if(!roomCode){mode="lobby";html=lobbyHTML()}
-  else if(!room){mode="load";html=`<div class="hero"><h1>ترفيه <em>العيلة</em></h1><p class="muted">${!online?"بنحاول نتصل بالسيرفر… اتأكد إن النت شغال":roomLoaded?"مفيش أوضة بالكود "+esc(roomCode):"بندخل الأوضة "+esc(roomCode)+"…"}</p><button class="btn" data-act="leave">ارجع</button></div>`}
+  else if(!room){mode="load";html=`<div class="hero"><h1>ترفيه <em>العيلة</em></h1><p class="muted">${lan&&!online?"بنحاول نوصل لصاحب الأوضة على الواي فاي…":!online?"بنحاول نتصل بالسيرفر… اتأكد إن النت شغال":roomLoaded?"مفيش أوضة بالكود "+esc(roomCode):"بندخل الأوضة "+esc(roomCode)+"…"}</p><button class="btn" data-act="leave">ارجع</button></div>`}
   else if(room.status==="lobby"){mode="wait";html=waitingHTML()}
   else{mode="game";html=gameHTML()}
   if(mode+html!==lastKey+lastHTML){
     // Keep whatever someone is typing in the lobby form.
-    const nameVal=$("in-name")?$("in-name").value:null,codeVal=$("in-code")?$("in-code").value:null;
+    const nameVal=$("in-name")?$("in-name").value:null,codeVal=$("in-code")?$("in-code").value:null,ipVal=$("in-ip")?$("in-ip").value:null;
     scr.innerHTML=html;
     if(nameVal!=null&&$("in-name"))$("in-name").value=nameVal;
     if(codeVal!=null&&$("in-code"))$("in-code").value=codeVal;
+    if(ipVal!=null&&$("in-ip"))$("in-ip").value=ipVal;
     lastKey=mode;lastHTML=html;
   }
   scr.classList.toggle("scroll",mode!=="game");
+  if(native&&native.lanDiscover&&(mode==="lobby")!==lanLooking){lanLooking=mode==="lobby";if(!lanLooking)lanRooms=[];try{native.lanDiscover(lanLooking)}catch(e){}}
   if(focusId&&$(focusId)&&$(focusId)!==ae){const el=$(focusId);if(val!=null)el.value=val;el.focus()}
   const h2=$("hand");if(h2)h2.scrollLeft=sl;
   maybeAutoDraw();
@@ -746,7 +827,9 @@ function act(a,id){
   if(a==="join"){if(!readName())return;const code=($("in-code").value||"").trim().toUpperCase();if(!CODE_RE.test(code)){toast("الكود "+CODE_LEN+" حروف إنجليزي");return}joinIntent=true;enterRoom(code);return}
   if(a==="joinroom"){if(!readName())return;joinIntent=true;mutate(s=>ops.join(s,myId,myName,myLook()));return}
   if(a==="leave"){
-    if(room){const s=JSON.parse(JSON.stringify(room));const out=ops.leave(s,myId);
+    // The owner of a Wi-Fi room is its server, so leaving closes the room for everyone.
+    if(lan&&lan.owner){if(online)publish(null)}
+    else if(room){const s=JSON.parse(JSON.stringify(room));const out=ops.leave(s,myId);
       if(out&&online){if(!out.players.some(p=>!p.bot)&&!(out.waiting||[]).length)publish(null);else{out.rev=(room.rev||0)+1;out.by=myId;out.updatedAt=Date.now();publish(out)}}}
     exitRoom();return}
   if(a==="copy"){const t=room?room.code:"";try{navigator.clipboard.writeText(t).then(()=>toast("الكود اتنسخ"),()=>toast("الكود: "+t))}catch(e){toast("الكود: "+t)}return}
@@ -754,6 +837,9 @@ function act(a,id){
   if(a==="av"){const i=parseInt(id,10);if(!(i>=0&&i<PIC_SVG.length))return;myPic=i;store.set("shella.pic",String(i));
     if(room&&room.status!=="playing"&&room.players.concat(room.waiting||[]).some(p=>p.id===myId))mutate(s=>ops.join(s,myId,myName,myLook()));
     render();return}
+  if(a==="lancreate"){if(!readName())return;createLanRoom();return}
+  if(a==="lanjoin"){if(!readName())return;const r=lanRooms[Number(id)];if(r)joinLan(r.host,r.port,r.code);return}
+  if(a==="lanip"){if(!readName())return;joinLan(($("in-ip").value||"").trim(),47321,null);return}
   if(a==="start"){mutate(s=>ops.start(s,myId));return}
   if(a==="addbot"){mutate(s=>ops.addBot(s,myId));return}
   if(a==="rmbot"){mutate(s=>ops.removeBot(s,myId,id));return}
