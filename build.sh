@@ -9,13 +9,14 @@ JAR="$SDK/platforms/android-34/android.jar"
 OUT=build
 rm -rf "$OUT" && mkdir -p "$OUT"/{assets,res,classes,gen,dex}
 
-# 1. The game page with the MQTT library inlined (no external files needed at runtime).
+# 1. The game page with the MQTT library and player portraits inlined (no external files needed at runtime).
 python3 - <<'EOF'
 html = open('web/index.html', encoding='utf-8').read()
-lib = open('web/mqtt.min.js', encoding='utf-8').read()
-tag = '<script src="mqtt.min.js"></script>'
-assert tag in html
-html = html.replace(tag, '<script>' + lib.replace('</script', '<\\/script') + '</script>')
+for name in ('mqtt.min.js', 'avatars.js'):
+    lib = open('web/' + name, encoding='utf-8').read()
+    tag = '<script src="%s"></script>' % name
+    assert tag in html, tag
+    html = html.replace(tag, '<script>' + lib.replace('</script', '<\\/script') + '</script>')
 open('build/assets/index.html', 'w', encoding='utf-8').write(html)
 EOF
 
