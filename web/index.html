@@ -348,7 +348,7 @@ function mutate(fn){
   out.rev=(room.rev||0)+1;out.by=myId;out.updatedAt=Date.now();
   const wasMine=room.status==="playing"&&room.players[room.turn]?.id===myId;
   room=out;noteTurn();publish(out);
-  if(out.status==="playing"&&out.players[out.turn]?.id===myId&&!wasMine)buzz();
+  if(out.status==="playing"&&out.players[out.turn]?.id===myId&&!wasMine)buzzTurn();
   render();return true;
 }
 function onState(code,payload){
@@ -367,7 +367,7 @@ function onState(code,payload){
     room=s;noteTurn();
     if(room.status==="playing"){
       const cur=room.players[room.turn]?.id;
-      if(cur===myId&&prevTurn!==myId)buzz();
+      if(cur===myId&&prevTurn!==myId)buzzTurn();
       if(cur!==myId)saidOne=false;
     }
   }
@@ -488,7 +488,8 @@ function waitingHTML(){
 }
 function gameHTML(){
   const s=room;const players=s.players;const meIn=players.some(p=>p.id===myId);
-  const cur=players[s.turn]||{};const myTurn=s.status==="playing"&&cur.id===myId;
+  const gap=s.status==="playing"&&inHandoff();const turnIdx=gap?handoffFrom:s.turn;
+  const cur=players[s.turn]||{};const myTurn=s.status==="playing"&&!gap&&cur.id===myId;
   const hand=meIn?(s.hands[myId]||[]).slice():[];
   const sorted=hand.slice().sort((x,y)=>sortKey(x)<sortKey(y)?-1:1);
   const vul=s.vulnerable;
@@ -498,7 +499,7 @@ function gameHTML(){
     const c=(s.hands[p.id]||[]).length;const k=(i-base+n)%n;
     const ang=(90+k*360/n)*Math.PI/180;
     const x=(50+43*Math.cos(ang)).toFixed(2),y=(50+42*Math.sin(ang)).toFixed(2);
-    const mine=p.id===myId;const turn=i===s.turn&&s.status==="playing";
+    const mine=p.id===myId;const turn=i===turnIdx&&s.status==="playing";
     const initial=avOf(p);
     return `<div class="seat ${turn?"turn":""} ${mine?"me":""}" style="left:${x}%;top:${y}%" role="listitem" aria-label="${esc(p.name)}، ${c} كروت${turn?"، عليه الدور":""}">
       <div class="av ${hasPic(p)?"has-pic":p.bot||p.av?"emo":""}">${initial}<span class="cnt">${c}</span>${vul===p.id?'<span class="flag">١!</span>':""}</div>
@@ -512,7 +513,7 @@ function gameHTML(){
     if(myTurn&&(s.drew||s.draws))acts+=`<button class="btn" data-act="pass">عدّي</button>`;
     if(vul&&vul!==myId)acts+=`<button class="btn warn" data-act="catch">امسك ${esc(nameOf(s,vul))}! (+2)</button>`;
   }
-  const status=s.status!=="playing"?"":myTurn?(s.drew?"نزّل الكارت اللي سحبته أو عدّي":!hand.some(c=>canPlay(c,s))&&(s.draws||0)<2?(s.draws?"لسه معاكش لعب… بنسحبلك كمان واحدة":"معاكش لعب… بنسحبلك كارت"):"دورك!"):"دور "+esc(cur.name);
+  const status=s.status!=="playing"?"":gap?esc(s.msg||"…"):myTurn?(s.drew?"نزّل الكارت اللي سحبته أو عدّي":!hand.some(c=>canPlay(c,s))&&(s.draws||0)<2?(s.draws?"لسه معاكش لعب… بنسحبلك كمان واحدة":"معاكش لعب… بنسحبلك كارت"):"دورك!"):"دور "+esc(cur.name);
   const handHTML=meIn?sorted.map(c=>{const ok=myTurn&&canPlay(c,s)&&(!s.drew||c===s.drawn);return cardHTML(c,ok?"ok":"",`type="button" data-card="${c}" aria-label="${esc(cardName(c))}"`)}).join("")
     :`<p class="muted" style="margin:auto;padding:20px">${(s.waiting||[]).some(p=>p.id===myId)?"إنت داخل الجولة الجاية — اتفرج دلوقتي":"إنت بتتفرج"}</p>`;
   return `<div class="topbar"><button class="btn small" data-act="leave">خروج</button><span class="code-pill">${esc(s.code)}</span><button class="btn small" data-act="sound" aria-pressed="${soundOn}" aria-label="${soundOn?"اقفل الصوت":"شغّل الصوت"}">${soundOn?"🔔":"🔕"}</button><span class="dir">${online?"":'<b style="color:var(--danger)">مفيش نت · </b>'}${s.dir===1?"↻":"↺"} الاتجاه</span></div>
@@ -591,7 +592,7 @@ async function checkUpdate(){
 // No playable card on your turn: draw for you automatically (up to the two-card limit).
 let autoTimer=null,autoRev=-1;
 function needsAutoDraw(){
-  if(!room||room.status!=="playing"||!online)return false;
+  if(!room||room.status!=="playing"||!online||inHandoff())return false;
   if(room.players[room.turn]?.id!==myId||room.drew||(room.draws||0)>=2)return false;
   return !(room.hands[myId]||[]).some(c=>canPlay(c,room));
 }
@@ -634,8 +635,8 @@ function botTick(){
   const humans=room.players.filter(p=>!p.bot);
   if(!humans.some(p=>p.id===myId))return;
   if(room.rev!==botRev){botRev=room.rev;botRevAt=Date.now()}
-  if(botDone===room.rev)return;
-  const waited=Date.now()-botRevAt;
+  if(botDone===room.rev||inHandoff())return;
+  const waited=Date.now()-Math.max(botRevAt,handoffUntil);
   const primary=humans[0].id===myId;
   const due=primary?1500:8000;
   const cur=room.players[room.turn];
@@ -655,18 +656,30 @@ function botTick(){
 // Turn timer: each phone counts 40 seconds from the moment it saw the turn start (no shared clock needed).
 // The player whose turn it is passes on time-out; if their phone is gone, anyone else does it a few seconds later.
 const TURN_SECS=40,GRACE_SECS=6;
-let seenTurn=null,seenAt=0,timeoutFor=null;
+// Handoff pause: when the turn moves, the player who just played stays highlighted for a moment so everyone
+// sees what happened; then the next player's turn (and their 40 seconds) begins.
+const TURN_GAP=1200;
+let seenTurn=null,seenAt=0,timeoutFor=null,shownTurn=-1,handoffFrom=-1,handoffUntil=0;
+const inHandoff=()=>Date.now()<handoffUntil;
 function noteTurn(){
-  if(!room||room.status!=="playing"){seenTurn=null;return}
+  if(!room||room.status!=="playing"){seenTurn=null;shownTurn=-1;return}
   const key=(room.round||0)+":"+(room.tid||0);
-  if(key!==seenTurn){seenTurn=key;seenAt=Date.now()}
+  if(key!==seenTurn){
+    const fresh=seenTurn===null||!seenTurn.startsWith((room.round||0)+":");
+    seenTurn=key;
+    if(!fresh&&shownTurn>=0){handoffFrom=shownTurn;handoffUntil=Date.now()+TURN_GAP;setTimeout(render,TURN_GAP+30)}
+    seenAt=Math.max(Date.now(),handoffUntil);
+  }
+  shownTurn=room.turn;
 }
+// The turn chime waits for the handoff pause to end.
+function buzzTurn(){const w=handoffUntil-Date.now();if(w>0)setTimeout(()=>{if(room&&room.status==="playing"&&room.players[room.turn]?.id===myId)buzz()},w);else buzz()}
 function tickTimer(){
   if(!room||room.status!=="playing"||!seenTurn)return;
   const left=TURN_SECS-(Date.now()-seenAt)/1000;
   const t=$("timer");
   if(t){
-    const secs=Math.max(0,Math.ceil(left));
+    const secs=Math.max(0,Math.min(TURN_SECS,Math.ceil(left)));
     $("tsec").textContent=secs+" ث";
     $("tbar").style.width=Math.max(0,Math.min(100,left/TURN_SECS*100))+"%";
     t.classList.toggle("low",secs<=10);
@@ -719,7 +732,7 @@ document.addEventListener("click",e=>{
 });
 function onCard(c,el){
   if(!room||room.status!=="playing")return;
-  const myTurn=room.players[room.turn]?.id===myId;
+  const myTurn=room.players[room.turn]?.id===myId&&!inHandoff();
   const no=t=>{toast(t);el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")};
   if(!myTurn)return no("استنى دورك");
   if(room.drew&&c!==room.drawn)return no("تقدر تنزّل الكارت اللي سحبته بس، أو تعدّي");
@@ -742,6 +755,7 @@ function act(a,id){
   if(a==="start"){mutate(s=>ops.start(s,myId));return}
   if(a==="addbot"){mutate(s=>ops.addBot(s,myId));return}
   if(a==="rmbot"){mutate(s=>ops.removeBot(s,myId,id));return}
+  if((a==="draw"||a==="pass")&&inHandoff())return;
   if(a==="draw"){mutate(s=>ops.draw(s,myId));return}
   if(a==="pass"){mutate(s=>ops.pass(s,myId));return}
   if(a==="one"){saidOne=!saidOne;render();return}
