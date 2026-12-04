@@ -93,6 +93,13 @@ input::placeholder{color:rgba(245,233,200,.4)}
 .seat .av{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
   background:radial-gradient(circle at 35% 30%,#1b7a5c,#0a3a2d);border:2px solid var(--gold-solid);
   font-family:var(--display);font-weight:700;font-size:1.3rem;color:var(--ink);box-shadow:0 5px 12px rgba(0,0,0,.5);transition:transform .25s}
+.seat .av.emo{font-size:1.65rem;font-family:sans-serif}
+.seat.turn .av.emo{background:radial-gradient(circle at 35% 30%,#fff3c4,#e2c15a 70%)}
+.lbl-av{font-size:.9rem;color:var(--muted);font-weight:700}
+.avpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:6px}
+.avopt{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);background:rgba(0,0,0,.22);font-size:1.45rem;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .15s}
+.avopt[aria-checked="true"]{border:2px solid var(--gold-solid);background:radial-gradient(circle at 35% 30%,#1b7a5c,#0a3a2d);box-shadow:0 0 0 3px rgba(226,193,90,.35);transform:scale(1.08)}
+.li-av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:1.1rem;vertical-align:middle}
 .seat .cnt{position:absolute;bottom:-5px;inset-inline-start:-7px;min-width:22px;padding:0 5px;border-radius:999px;background:var(--ivory);color:#1b2a22;font-family:var(--font);font-size:.74rem;font-weight:800;line-height:1.45;text-align:center;box-shadow:0 0 0 1.5px var(--gold-solid);font-variant-numeric:tabular-nums}
 .seat .nm{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;font-weight:800;padding:0 8px;border-radius:999px;background:rgba(0,0,0,.42)}
 .seat .star{color:var(--gold-solid);font-weight:800}
@@ -169,6 +176,7 @@ const TOPIC="shella-alwan/v1/room/";
 const COLOR_NAME={a:"أحمر",b:"أصفر",c:"أخضر",d:"أزرق"};
 const COLOR_VAR={a:"var(--coral)",b:"var(--saffron)",c:"var(--jade)",d:"var(--cobalt)"};
 const MAX_PLAYERS=10, HAND=7, CODE_LEN=5;
+const AVATARS=["🦁","🐯","🐻","🐼","🦊","🐸","🐵","🐰","🐨","🐷","🐙","🦄","🦉","🐢","🐧","🐳","😎","🤠","🥷","👑","⚽","🌙","🌹","☕"];
 const BOT_NAMES=["زيزو","بيبو","توتة","ميمي","شوشو","فوفو","لولو","كوكو","سوسو"];
 const CODE_RE=new RegExp("^[A-Z]{"+CODE_LEN+"}$");
 const $=id=>document.getElementById(id);
@@ -181,6 +189,7 @@ let roomCode=null,room=null,roomLoaded=false,loadTimer=null,joinIntent=false;
 let saidOne=false,pendingWild=null,update=null;
 const RELEASE_API="https://api.github.com/repos/EngineerAhmedAbass/shella/releases/tags/latest";
 let myName=store.get("shella.name")||"";
+let myAv=store.get("shella.av");if(!AVATARS.includes(myAv)){myAv=AVATARS[Math.floor(Math.random()*AVATARS.length)];store.set("shella.av",myAv)}
 
 /* ---------- card helpers ---------- */
 const isWild=c=>c[0]==="W";
@@ -212,15 +221,15 @@ function drawInto(s,pid,n){
   }
 }
 const ops={
-  join(s,pid,name){
+  join(s,pid,name,av){
     if(!s)return null;
     const p=s.players.find(p=>p.id===pid);
-    if(p){if(p.name===name)return null;p.name=name;return s}
+    if(p){if(p.name===name&&(p.av===av||!av))return null;p.name=name;if(av)p.av=av;return s}
     s.waiting=s.waiting||[];
     const w=s.waiting.find(p=>p.id===pid);
-    if(s.status==="playing"){if(w){if(w.name===name)return null;w.name=name;return s}if(s.players.length+s.waiting.length>=MAX_PLAYERS)return null;s.waiting.push({id:pid,name});s.msg=name+" مستني الجولة الجاية";return s}
+    if(s.status==="playing"){if(w){if(w.name===name&&(w.av===av||!av))return null;w.name=name;if(av)w.av=av;return s}if(s.players.length+s.waiting.length>=MAX_PLAYERS)return null;s.waiting.push({id:pid,name,av});s.msg=name+" مستني الجولة الجاية";return s}
     if(s.players.length>=MAX_PLAYERS)return null;
-    s.players.push({id:pid,name});s.msg=name+" دخل الأوضة";return s;
+    s.players.push({id:pid,name,av});s.msg=name+" دخل الأوضة";return s;
   },
   start(s,pid){
     if(!s||s.status==="playing"||hostOf(s)!==pid)return null; // only the room owner starts a round
@@ -354,7 +363,7 @@ function onState(code,payload){
   }
   // A join can be lost when two people join at the same moment: try again.
   if(joinIntent&&room&&!room.players.some(p=>p.id===myId)&&!(room.waiting||[]).some(p=>p.id===myId)){
-    setTimeout(()=>{if(joinIntent&&room&&!room.players.some(p=>p.id===myId)&&!(room.waiting||[]).some(p=>p.id===myId))mutate(s=>ops.join(s,myId,myName))},300+Math.random()*700);
+    setTimeout(()=>{if(joinIntent&&room&&!room.players.some(p=>p.id===myId)&&!(room.waiting||[]).some(p=>p.id===myId))mutate(s=>ops.join(s,myId,myName,myAv))},300+Math.random()*700);
   }
   render();
 }
@@ -384,7 +393,7 @@ function createRoom(){
   if(!online){toast("محتاج نت عشان تعمل أوضة");return}
   const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let code="";for(let i=0;i<CODE_LEN;i++)code+=A[Math.floor(Math.random()*A.length)];
   enterRoom(code);joinIntent=true;
-  room={code,status:"lobby",host:myId,players:[{id:myId,name:myName}],waiting:[],msg:myName+" عمل الأوضة",rev:1,by:myId,updatedAt:Date.now(),round:0};
+  room={code,status:"lobby",host:myId,players:[{id:myId,name:myName,av:myAv}],waiting:[],msg:myName+" عمل الأوضة",rev:1,by:myId,updatedAt:Date.now(),round:0};
   roomLoaded=true;clearTimeout(loadTimer);publish(room);render();
 }
 
@@ -432,6 +441,7 @@ function lobbyHTML(){
     ${netNotice()}
     <form class="panel" id="f-name" autocomplete="off">
       <div class="field"><label for="in-name">اسمك في اللعبة</label><input type="text" id="in-name" maxlength="14" placeholder="مثلاً: أحمد" value="${esc(myName)}"></div>
+      ${avPicker()}
       <button class="btn primary" type="submit">اعمل أوضة جديدة</button>
       <div class="field"><label for="in-code">أو ادخل بكود أوضة صاحبك</label>
         <div class="row"><input type="text" id="in-code" class="code-input" maxlength="${CODE_LEN}" placeholder="ABCDE" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="btn" type="button" data-act="join">ادخل</button></div>
@@ -440,6 +450,9 @@ function lobbyHTML(){
     <div class="panel"><h2>إزاي تتلعب</h2>${rulesHTML()}</div>
   </div>`;
 }
+// A player's face: their chosen emoji, 🤖 for bots, or the first letter of the name for older apps.
+function avOf(p){return p.bot?"🤖":(p.av?esc(String(p.av).slice(0,8)):esc((p.name||"؟").trim().charAt(0)))}
+function avPicker(){return `<div class="field"><span class="lbl-av">اختار الأفتار بتاعك</span><div class="avpick" role="radiogroup" aria-label="الأفتار">${AVATARS.map(a=>`<button type="button" class="avopt" role="radio" aria-checked="${a===myAv}" data-act="av" data-id="${a}">${a}</button>`).join("")}</div></div>`}
 function hostWait(){return `<p class="muted host-wait">مستنيين ${esc(nameOf(room,hostOf(room))||"صاحب الأوضة")} (صاحب الأوضة) يبدأ اللعب…</p>`}
 function waitingHTML(){
   const inRoom=room.players.some(p=>p.id===myId)||(room.waiting||[]).some(p=>p.id===myId);
@@ -454,10 +467,11 @@ function waitingHTML(){
     </div>
     <div class="panel">
       <h2>اللاعيبة (${n}/${MAX_PLAYERS})</h2>
-      <ul class="players-list">${room.players.map(p=>`<li><span>${p.bot?"🤖 ":""}${esc(p.name)}${p.id===myId?" (إنت)":""}</span>${p.bot?(inRoom?`<button class="btn small" data-act="rmbot" data-id="${esc(p.id)}" aria-label="شيل ${esc(p.name)}">شيل</button>`:'<span class="badge">بوت</span>'):p.id===hostOf(room)?'<span class="badge">صاحب الأوضة</span>':""}</li>`).join("")}</ul>
+      <ul class="players-list">${room.players.map(p=>`<li><span><span class="li-av">${avOf(p)}</span> ${esc(p.name)}${p.id===myId?" (إنت)":""}</span>${p.bot?(inRoom?`<button class="btn small" data-act="rmbot" data-id="${esc(p.id)}" aria-label="شيل ${esc(p.name)}">شيل</button>`:'<span class="badge">بوت</span>'):p.id===hostOf(room)?'<span class="badge">صاحب الأوضة</span>':""}</li>`).join("")}</ul>
+      ${inRoom?avPicker():""}
       ${inRoom?`<button class="btn" data-act="addbot" ${n>=MAX_PLAYERS?"disabled":""}>🤖 ضيف بوت</button>`:""}
       ${inRoom?(hostOf(room)===myId?`<button class="btn primary" data-act="start" ${n<2?"disabled":""}>${n<2?"مستنيين لاعيبة كمان…":"يلا نبدأ ("+n+" لاعيبة)"}</button>`:hostWait())
-        :`<div class="field"><label for="in-name">اسمك</label><input type="text" id="in-name" maxlength="14" value="${esc(myName)}"></div><button class="btn primary" data-act="joinroom">ادخل الأوضة</button>`}
+        :`<div class="field"><label for="in-name">اسمك</label><input type="text" id="in-name" maxlength="14" value="${esc(myName)}"></div>${avPicker()}<button class="btn primary" data-act="joinroom">ادخل الأوضة</button>`}
     </div>
   </div>`;
 }
@@ -474,9 +488,9 @@ function gameHTML(){
     const ang=(90+k*360/n)*Math.PI/180;
     const x=(50+43*Math.cos(ang)).toFixed(2),y=(50+42*Math.sin(ang)).toFixed(2);
     const mine=p.id===myId;const turn=i===s.turn&&s.status==="playing";
-    const initial=p.bot?"🤖":esc((p.name||"؟").trim().charAt(0));
+    const initial=avOf(p);
     return `<div class="seat ${turn?"turn":""} ${mine?"me":""}" style="left:${x}%;top:${y}%" role="listitem" aria-label="${esc(p.name)}، ${c} كروت${turn?"، عليه الدور":""}">
-      <div class="av">${initial}<span class="cnt">${c}</span>${vul===p.id?'<span class="flag">١!</span>':""}</div>
+      <div class="av ${p.bot||p.av?"emo":""}">${initial}<span class="cnt">${c}</span>${vul===p.id?'<span class="flag">١!</span>':""}</div>
       <span class="nm">${mine?"إنت":esc(p.name)}${s.wins&&s.wins[p.id]?` <b class="star">★${s.wins[p.id]}</b>`:""}</span>
     </div>`;}).join("");
   const t=top(s);
@@ -685,13 +699,16 @@ function onCard(c,el){
 }
 function act(a,id){
   if(a==="join"){if(!readName())return;const code=($("in-code").value||"").trim().toUpperCase();if(!CODE_RE.test(code)){toast("الكود "+CODE_LEN+" حروف إنجليزي");return}joinIntent=true;enterRoom(code);return}
-  if(a==="joinroom"){if(!readName())return;joinIntent=true;mutate(s=>ops.join(s,myId,myName));return}
+  if(a==="joinroom"){if(!readName())return;joinIntent=true;mutate(s=>ops.join(s,myId,myName,myAv));return}
   if(a==="leave"){
     if(room){const s=JSON.parse(JSON.stringify(room));const out=ops.leave(s,myId);
       if(out&&online){if(!out.players.some(p=>!p.bot)&&!(out.waiting||[]).length)publish(null);else{out.rev=(room.rev||0)+1;out.by=myId;out.updatedAt=Date.now();publish(out)}}}
     exitRoom();return}
   if(a==="copy"){const t=room?room.code:"";try{navigator.clipboard.writeText(t).then(()=>toast("الكود اتنسخ"),()=>toast("الكود: "+t))}catch(e){toast("الكود: "+t)}return}
   if(a==="share"){const t="تعالى نلعب ترفيه العيلة 🎴 كود الأوضة: "+(room?room.code:"");if(native&&native.share)native.share(t);else toast(t);return}
+  if(a==="av"){if(!AVATARS.includes(id))return;myAv=id;store.set("shella.av",id);
+    if(room&&room.status!=="playing"&&room.players.concat(room.waiting||[]).some(p=>p.id===myId))mutate(s=>ops.join(s,myId,myName,myAv));
+    render();return}
   if(a==="start"){mutate(s=>ops.start(s,myId));return}
   if(a==="addbot"){mutate(s=>ops.addBot(s,myId));return}
   if(a==="rmbot"){mutate(s=>ops.removeBot(s,myId,id));return}
