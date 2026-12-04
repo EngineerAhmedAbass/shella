@@ -23,7 +23,7 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(110% 70% at 50% 42%,var(--felt),var(--felt-deep) 78%) fixed,var(--felt-deep);color:var(--ink);font-family:var(--font);font-size:16px;-webkit-tap-highlight-color:transparent;overflow:hidden}
+body{margin:0;background:radial-gradient(110% 70% at 50% 45%,#0b3a2c,#03140f 78%) fixed,#03140f;color:var(--ink);font-family:var(--font);font-size:16px;-webkit-tap-highlight-color:transparent;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold-solid);outline-offset:2px}
 button:disabled{cursor:default;opacity:.45}
@@ -80,23 +80,34 @@ input::placeholder{color:rgba(245,233,200,.4)}
 /* game */
 .topbar{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .code-pill{font-weight:800;letter-spacing:.2em;direction:ltr;border:1px solid var(--line);border-radius:8px;padding:2px 12px;color:var(--gold-solid)}
-.seats{display:flex;gap:8px;overflow-x:auto;padding:12px 8px 8px;scrollbar-width:none}
-.seats::-webkit-scrollbar{display:none}
-.seat{flex:none;min-width:72px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);position:relative;transition:transform .2s}
-.seat .nm{font-weight:800;font-size:.92rem;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seat .ct{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.turnbar{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}
+/* the round table */
+.arena{position:relative;flex:1;min-height:250px;margin:6px 0 34px}
+.felt{position:absolute;inset:13% 12%;border-radius:50%;border:9px solid transparent;
+  background:radial-gradient(ellipse at 50% 38%,#16795b,#0b4636 72%) padding-box,linear-gradient(160deg,#7a5323,#3d2408 55%,#6b461c) border-box;
+  box-shadow:0 0 0 1.5px var(--gold-solid),0 20px 44px rgba(0,0,0,.6),inset 0 0 36px rgba(0,0,0,.5);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,2.4vh,14px)}
+.felt::before{content:"";position:absolute;inset:7%;border-radius:50%;border:1px solid rgba(226,193,90,.28);pointer-events:none}
+.dirmark{position:absolute;top:6%;font-size:1.3rem;color:rgba(242,217,138,.55);line-height:1}
+.seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:78px;z-index:2;transition:left .4s,top .4s}
+.seat .av{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#1b7a5c,#0a3a2d);border:2px solid var(--gold-solid);
+  font-family:var(--display);font-weight:700;font-size:1.3rem;color:var(--ink);box-shadow:0 5px 12px rgba(0,0,0,.5);transition:transform .25s}
+.seat .cnt{position:absolute;bottom:-5px;inset-inline-start:-7px;min-width:22px;padding:0 5px;border-radius:999px;background:var(--ivory);color:#1b2a22;font-family:var(--font);font-size:.74rem;font-weight:800;line-height:1.45;text-align:center;box-shadow:0 0 0 1.5px var(--gold-solid);font-variant-numeric:tabular-nums}
+.seat .nm{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;font-weight:800;padding:0 8px;border-radius:999px;background:rgba(0,0,0,.42)}
+.seat .star{color:var(--gold-solid);font-weight:800}
 .seat.me .nm{color:var(--gold-solid)}
-.seat.turn{background:var(--gold);border-color:transparent;transform:translateY(-3px) scale(1.06);box-shadow:0 0 0 2px rgba(247,227,161,.5),0 8px 22px rgba(226,193,90,.45)}
-.seat.turn .nm,.seat.turn .ct{color:var(--gold-dark)}
-.seat .flag{position:absolute;top:-9px;inset-inline-end:-6px;background:var(--coral);color:var(--ivory);border:1px solid var(--gold-solid);border-radius:999px;font-size:.72rem;font-weight:800;padding:0 7px}
-.table{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.pile-row{display:flex;align-items:center;gap:clamp(18px,8vw,44px)}
-.pile-row .card{--cw:clamp(74px,22vw,104px)}
+.seat.turn .av{background:var(--gold);color:var(--gold-dark);transform:scale(1.18);box-shadow:0 0 0 3px rgba(247,227,161,.45),0 0 26px rgba(226,193,90,.75);animation:turnglow 1.2s ease-in-out infinite alternate}
+.seat.turn .nm{background:var(--gold);color:var(--gold-dark)}
+@keyframes turnglow{to{box-shadow:0 0 0 6px rgba(247,227,161,.18),0 0 34px rgba(226,193,90,.95)}}
+.seat .flag{position:absolute;top:-9px;inset-inline-end:-9px;background:var(--coral);color:var(--ivory);border:1px solid var(--gold-solid);border-radius:999px;font-family:var(--font);font-size:.72rem;font-weight:800;padding:0 6px}
+.pile-row{display:flex;align-items:center;gap:clamp(14px,6vw,34px);position:relative;z-index:1}
+.pile-row .card{--cw:clamp(48px,min(14vw,9vh),82px)}
 .drawpile{position:relative;padding:0;border-radius:14px}
 .drawpile .card:first-child{position:absolute;top:4px;left:4px;opacity:.6}
-.drawpile .lbl{position:absolute;bottom:-26px;inset-inline:0;text-align:center;font-size:.85rem;color:var(--muted);font-weight:700}
+.drawpile .lbl{position:absolute;bottom:-20px;inset-inline:-10px;text-align:center;font-size:.72rem;color:var(--muted);font-weight:700;white-space:nowrap}
 .drawpile.can .card:last-child{box-shadow:0 0 0 3px var(--gold-solid),0 8px 20px rgba(0,0,0,.45)}
-.discard{position:relative;border-radius:14px;padding:6px;background:var(--ring);box-shadow:0 0 0 1.5px var(--gold-solid);transition:background .2s}
+.discard{position:relative;border-radius:12px;padding:4px;background:var(--ring);box-shadow:0 0 0 1.5px var(--gold-solid);transition:background .2s}
 .statusline{font-family:var(--display);font-size:1.45rem;font-weight:700;text-align:center;min-height:1.5em}
 .statusline.mine{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
 .timer{display:flex;align-items:center;gap:8px;width:min(260px,70%);font-size:.85rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}
@@ -104,15 +115,15 @@ input::placeholder{color:rgba(245,233,200,.4)}
 .timer .bar i{display:block;height:100%;width:100%;background:var(--gold);border-radius:inherit;transition:width 1s linear}
 .timer.low{color:var(--danger)}
 .timer.low .bar i{background:var(--danger)}
-.msg{font-size:.95rem;color:var(--muted);text-align:center;min-height:1.5em;max-width:34ch}
+.msg{font-size:.9rem;color:var(--muted);text-align:center;min-height:1.5em;max-width:40ch;margin-inline:auto}
 .dir{font-size:.85rem;color:var(--muted);display:flex;gap:6px;align-items:center}
-.color-chip{display:inline-block;padding:0 10px;border-radius:999px;background:var(--chip);color:var(--ivory);font-weight:800;box-shadow:0 0 0 1px var(--gold-solid)}
+.color-chip{display:inline-block;position:relative;z-index:1;margin-top:14px;font-size:.78rem;padding:0 10px;border-radius:999px;background:var(--chip);color:var(--ivory);font-weight:800;box-shadow:0 0 0 1px var(--gold-solid)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:48px;padding-block:6px}
 .actions .btn{flex:0 1 auto}
 .btn.one{background:var(--coral);color:var(--ivory);border-color:var(--gold-solid);box-shadow:0 0 0 1px rgba(0,0,0,.3),0 6px 16px rgba(168,18,58,.45)}
 .btn.one.on{background:var(--jade)}
 .hand-wrap{position:relative}
-.hand{display:flex;overflow-x:auto;padding:24px 12px 10px;scroll-padding-inline:12px}
+.hand{display:flex;overflow-x:auto;padding:20px 12px 8px;scroll-padding-inline:12px}
 .hand .card{margin-inline-start:calc(var(--cw)*-.32);padding:0}
 .hand .card:first-child{margin-inline-start:0}
 .hand .card.ok{transform:translateY(-14px)}
@@ -452,7 +463,18 @@ function gameHTML(){
   const hand=meIn?(s.hands[myId]||[]).slice():[];
   const sorted=hand.slice().sort((x,y)=>sortKey(x)<sortKey(y)?-1:1);
   const vul=s.vulnerable;
-  const seats=players.map((p,i)=>{const c=(s.hands[p.id]||[]).length;return `<div class="seat ${i===s.turn&&s.status==="playing"?"turn":""} ${p.id===myId?"me":""}">${vul===p.id?'<span class="flag">١!</span>':""}<span class="nm">${p.id===myId?"إنت":(p.bot?"🤖 ":"")+esc(p.name)}</span><span class="ct">${c} ${c===1?"كارت":"كروت"}${s.wins&&s.wins[p.id]?" · ★"+s.wins[p.id]:""}</span></div>`}).join("");
+  // Seats sit on an ellipse around the table: you at the bottom, the others clockwise in playing order.
+  const n=players.length;const base=Math.max(0,players.findIndex(p=>p.id===myId));
+  const seats=players.map((p,i)=>{
+    const c=(s.hands[p.id]||[]).length;const k=(i-base+n)%n;
+    const ang=(90+k*360/n)*Math.PI/180;
+    const x=(50+43*Math.cos(ang)).toFixed(2),y=(50+42*Math.sin(ang)).toFixed(2);
+    const mine=p.id===myId;const turn=i===s.turn&&s.status==="playing";
+    const initial=p.bot?"🤖":esc((p.name||"؟").trim().charAt(0));
+    return `<div class="seat ${turn?"turn":""} ${mine?"me":""}" style="left:${x}%;top:${y}%" role="listitem" aria-label="${esc(p.name)}، ${c} كروت${turn?"، عليه الدور":""}">
+      <div class="av">${initial}<span class="cnt">${c}</span>${vul===p.id?'<span class="flag">١!</span>':""}</div>
+      <span class="nm">${mine?"إنت":esc(p.name)}${s.wins&&s.wins[p.id]?` <b class="star">★${s.wins[p.id]}</b>`:""}</span>
+    </div>`;}).join("");
   const t=top(s);
   let acts="";
   if(meIn&&s.status==="playing"){
@@ -465,17 +487,22 @@ function gameHTML(){
   const handHTML=meIn?sorted.map(c=>{const ok=myTurn&&canPlay(c,s)&&(!s.drew||c===s.drawn);return cardHTML(c,ok?"ok":"",`type="button" data-card="${c}" aria-label="${esc(cardName(c))}"`)}).join("")
     :`<p class="muted" style="margin:auto;padding:20px">${(s.waiting||[]).some(p=>p.id===myId)?"إنت داخل الجولة الجاية — اتفرج دلوقتي":"إنت بتتفرج"}</p>`;
   return `<div class="topbar"><button class="btn small" data-act="leave">خروج</button><span class="code-pill">${esc(s.code)}</span><button class="btn small" data-act="sound" aria-pressed="${soundOn}" aria-label="${soundOn?"اقفل الصوت":"شغّل الصوت"}">${soundOn?"🔔":"🔕"}</button><span class="dir">${online?"":'<b style="color:var(--danger)">مفيش نت · </b>'}${s.dir===1?"↻":"↺"} الاتجاه</span></div>
-    <div class="seats" role="list">${seats}</div>
-    <div class="table">
+    <div class="turnbar">
       <div class="statusline ${myTurn?"mine":""}" aria-live="polite">${status}</div>
       ${s.status==="playing"?`<div class="timer" id="timer" aria-label="الوقت الباقي"><span id="tsec"></span><span class="bar"><i id="tbar"></i></span></div>`:""}
+    </div>
+    <div class="arena" role="list">
+     <div class="felt">
+      <span class="dirmark" aria-hidden="true">${s.dir===1?"↻":"↺"}</span>
       <div class="pile-row">
         <button class="drawpile ${myTurn&&!s.drew&&(s.draws||0)<2?"can":""}" data-act="draw" ${!myTurn||s.drew||(s.draws||0)>=2?"disabled":""} aria-label="اسحب كارت">${backHTML()}${backHTML()}<span class="lbl">${myTurn&&s.draws===1&&!s.drew?"اسحب كمان":"اسحب"} (${s.deck.length})</span></button>
         <div class="discard" style="--ring:${COLOR_VAR[s.color]}" aria-label="الكارت اللي فوق: ${esc(cardName(t))}، اللون ${COLOR_NAME[s.color]}">${cardHTML(t)}</div>
       </div>
-      <div class="dir" style="margin-top:22px">اللون دلوقتي: <span class="color-chip" style="--chip:${COLOR_VAR[s.color]}">${COLOR_NAME[s.color]}</span></div>
-      <div class="msg">${esc(s.msg)}</div>
+      <span class="color-chip" style="--chip:${COLOR_VAR[s.color]}">اللون: ${COLOR_NAME[s.color]}</span>
+     </div>
+     ${seats}
     </div>
+    <div class="msg">${esc(s.msg)}</div>
     <div class="actions">${acts}</div>
     <div class="hand-wrap"><div class="hand ${myTurn?"myturn":""}" id="hand">${handHTML}</div>${meIn?`<div class="hand-count">${hand.length} كروت في إيدك</div>`:""}</div>`;
 }
