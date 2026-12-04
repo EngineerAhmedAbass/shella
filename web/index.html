@@ -223,7 +223,7 @@ const ops={
     s.players.push({id:pid,name});s.msg=name+" دخل الأوضة";return s;
   },
   start(s,pid){
-    if(!s||s.status==="playing")return null;
+    if(!s||s.status==="playing"||hostOf(s)!==pid)return null; // only the room owner starts a round
     s.players=s.players.concat(s.waiting||[]);s.waiting=[];
     if(!s.players.some(p=>p.id===pid)||s.players.length<2)return null;
     s.deck=makeDeck();s.hands={};
@@ -301,6 +301,7 @@ const ops={
     const idx=s.players.findIndex(p=>p.id===pid);
     if(idx<0)return s;
     const nm=s.players[idx].name;s.players.splice(idx,1);
+    if(s.host===pid)s.host=(s.players.concat(s.waiting).find(p=>!p.bot)||{}).id||null; // the next human owns the room
     if(s.status==="playing"){
       const h=s.hands[pid]||[];delete s.hands[pid];s.deck=shuffle(s.deck.concat(h));
       const n=s.players.length;
@@ -310,6 +311,8 @@ const ops={
     s.msg=nm+" خرج";return s;
   }
 };
+// The room owner: whoever made the room, or the first human still in it if the owner left.
+function hostOf(s){const all=s.players.concat(s.waiting||[]);if(all.some(p=>p.id===s.host&&!p.bot))return s.host;return (all.find(p=>!p.bot)||{}).id}
 window.__shellaOps=ops; // used by the automated tests
 
 /* ---------- network ---------- */
@@ -437,6 +440,7 @@ function lobbyHTML(){
     <div class="panel"><h2>إزاي تتلعب</h2>${rulesHTML()}</div>
   </div>`;
 }
+function hostWait(){return `<p class="muted host-wait">مستنيين ${esc(nameOf(room,hostOf(room))||"صاحب الأوضة")} (صاحب الأوضة) يبدأ اللعب…</p>`}
 function waitingHTML(){
   const inRoom=room.players.some(p=>p.id===myId)||(room.waiting||[]).some(p=>p.id===myId);
   const n=room.players.length;
@@ -450,9 +454,9 @@ function waitingHTML(){
     </div>
     <div class="panel">
       <h2>اللاعيبة (${n}/${MAX_PLAYERS})</h2>
-      <ul class="players-list">${room.players.map(p=>`<li><span>${p.bot?"🤖 ":""}${esc(p.name)}${p.id===myId?" (إنت)":""}</span>${p.bot?(inRoom?`<button class="btn small" data-act="rmbot" data-id="${esc(p.id)}" aria-label="شيل ${esc(p.name)}">شيل</button>`:'<span class="badge">بوت</span>'):p.id===room.host?'<span class="badge">صاحب الأوضة</span>':""}</li>`).join("")}</ul>
+      <ul class="players-list">${room.players.map(p=>`<li><span>${p.bot?"🤖 ":""}${esc(p.name)}${p.id===myId?" (إنت)":""}</span>${p.bot?(inRoom?`<button class="btn small" data-act="rmbot" data-id="${esc(p.id)}" aria-label="شيل ${esc(p.name)}">شيل</button>`:'<span class="badge">بوت</span>'):p.id===hostOf(room)?'<span class="badge">صاحب الأوضة</span>':""}</li>`).join("")}</ul>
       ${inRoom?`<button class="btn" data-act="addbot" ${n>=MAX_PLAYERS?"disabled":""}>🤖 ضيف بوت</button>`:""}
-      ${inRoom?`<button class="btn primary" data-act="start" ${n<2?"disabled":""}>${n<2?"مستنيين لاعيبة كمان…":"يلا نبدأ ("+n+" لاعيبة)"}</button>`
+      ${inRoom?(hostOf(room)===myId?`<button class="btn primary" data-act="start" ${n<2?"disabled":""}>${n<2?"مستنيين لاعيبة كمان…":"يلا نبدأ ("+n+" لاعيبة)"}</button>`:hostWait())
         :`<div class="field"><label for="in-name">اسمك</label><input type="text" id="in-name" maxlength="14" value="${esc(myName)}"></div><button class="btn primary" data-act="joinroom">ادخل الأوضة</button>`}
     </div>
   </div>`;
@@ -513,7 +517,7 @@ function overHTML(){
   return `<div class="over"><div class="panel">
     <div class="big">${w===myId?"إنت كسبت!":esc(w?nameOf(room,w):"حد")+" كسب"}</div>
     <p class="muted">${esc(room.msg)}</p>
-    ${meIn?`<button class="btn primary" data-act="start" ${n<2?"disabled":""}>${n<2?"محتاجين لاعب كمان":"جولة جديدة"}</button>`:""}
+    ${meIn?(hostOf(room)===myId?`<button class="btn primary" data-act="start" ${n<2?"disabled":""}>${n<2?"محتاجين لاعب كمان":"جولة جديدة"}</button>`:hostWait()):""}
     ${meIn?`<div class="row" style="width:100%"><button class="btn small" data-act="addbot" ${n>=MAX_PLAYERS?"disabled":""}>🤖 ضيف بوت</button>${room.players.some(p=>p.bot)?`<button class="btn small" data-act="rmbot" data-id="${esc(room.players.filter(p=>p.bot).slice(-1)[0].id)}">شيل بوت</button>`:""}</div>`:""}
     <button class="btn small" data-act="leave">خروج من الأوضة</button>
   </div></div>`;
