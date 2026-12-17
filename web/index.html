@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ترفيه العيلة</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap">
 <style>[hidden]{display:none!important}</style>
 <style>
 /* Layout: one-screen phone app around a card table: seats on top, table in the middle, your hand pinned to the bottom.
@@ -16,8 +16,8 @@
   --gold-solid:#e2c15a; --gold-dark:#2a1d00;
   --coral:#a8123a; --saffron:#d79a00; --jade:#0f7d55; --cobalt:#1d47a8;
   --danger:#ff7f7f;
-  --font:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;
-  --display:"El Messiri","Tajawal",serif;
+  --font:"Alexandria","Segoe UI",Tahoma,Arial,sans-serif;
+  --display:"Alexandria","Segoe UI",Tahoma,sans-serif;
   --cw:clamp(56px,16.5vw,82px);
   color-scheme:dark;
 }
@@ -345,6 +345,104 @@ body.dm-mode{background:radial-gradient(130% 90% at 50% 0%,#3b2414,#1c0f07 70%) 
 @keyframes pop{from{transform:scale(.85) rotate(-6deg);opacity:.4}to{transform:none;opacity:1}}
 .discard .card{animation:pop .22s ease-out}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* home and waiting room: rounded, soft cards */
+.v2{gap:14px}
+.v2 .panel,.v2 .vcard{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:26px;padding:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:12px}
+.v2 .btn{border-radius:999px;border:0}
+.v2 .btn:not(.primary){background:rgba(255,255,255,.08)}
+.v2 .btn.big{min-height:56px;font-size:1.12rem;box-shadow:0 8px 22px rgba(201,162,39,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+.v2 input[type=text]{border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.28);padding:6px 18px}
+.v2 .lbl{font-size:.88rem;color:var(--muted);font-weight:700}
+.v2 .notice{border-radius:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:8px 14px;font-weight:800;font-size:.92rem;color:var(--ink);min-height:40px;font-family:var(--font);white-space:nowrap}
+.pill.small{min-height:34px;padding:4px 12px;font-size:.85rem}
+.h-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px}
+.h-title{font-size:clamp(1.8rem,8vw,2.3rem)}
+.h-sub{margin:0;color:var(--muted);font-size:.86rem}
+.v2-form{display:flex;flex-direction:column;gap:12px}
+.me-card{flex-direction:row!important;align-items:center;gap:14px!important}
+.me-card .field{flex:1;min-width:0}
+.me-av,.seat-av{position:relative;flex:none;border-radius:50%;padding:0;border:0;background:#0a3a2d;display:grid;place-items:center;font-size:1.6rem}
+.me-av{width:72px;height:72px;box-shadow:0 0 0 3px rgba(226,193,90,.35)}
+.me-av img.pic,.seat-av img.pic{width:100%;height:100%;border-radius:50%;display:block}
+.pencil{position:absolute;bottom:-2px;left:-2px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--gold-dark);display:grid;place-items:center;font-size:.8rem;border:2px solid #07301f;font-weight:900}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game-card{position:relative;height:clamp(150px,44vw,180px);border-radius:26px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:start;overflow:hidden;border:1px solid rgba(255,255,255,.09);color:var(--ink);font-family:var(--font)}
+.game-card.uno{background:radial-gradient(90% 70% at 50% 25%,rgba(168,18,58,.55),rgba(29,71,168,.25) 60%,rgba(0,0,0,.2))}
+.game-card.domino{background:radial-gradient(90% 70% at 50% 25%,rgba(35,135,79,.75),rgba(20,99,58,.35) 60%,rgba(0,0,0,.2))}
+.game-card[aria-checked="true"]{border:2px solid var(--gold-solid);box-shadow:0 0 0 4px rgba(226,193,90,.18),0 12px 26px rgba(0,0,0,.35)}
+.game-card[aria-checked="false"]{opacity:.8}
+.game-card b{font-family:var(--display);font-size:1.12rem}.game-card small{color:#d7e6dc;font-size:.78rem}
+.game-card .check{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--gold-dark);display:grid;place-items:center;font-weight:900;z-index:2}
+.g-art{position:absolute;inset:0 0 auto 0;height:62%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.g-art .card{--cw:clamp(30px,9vw,40px);margin-inline:-6px;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.g-art .tile.art-t{--u:clamp(18px,5.4vw,24px);margin-inline:3px}
+.g-art .tile.a1{transform:rotate(-14deg)}.g-art .tile.a2{transform:rotate(10deg) translateY(4px)}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.82rem}.or::before,.or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
+.join{display:flex;align-items:center;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px}
+.join input[type=text]{border:0;background:none;min-height:44px;flex:1;min-width:0;padding:0 12px}
+.join .btn{min-height:44px;padding:4px 22px;flex:none}
+.rules-card summary{font-family:var(--display);font-size:1.1rem;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.rules-card summary::after{content:"▾";color:var(--muted)}.rules-card[open] summary::after{content:"▴"}
+.rules-card summary::-webkit-details-marker{display:none}
+/* waiting room */
+.code-card{align-items:center;text-align:center}
+.code-tiles{display:flex;gap:7px;justify-content:center;background:none!important;-webkit-text-fill-color:initial;color:inherit;letter-spacing:0}
+.code-tiles b{width:clamp(40px,12vw,50px);height:clamp(48px,14vw,58px);border-radius:16px;background:rgba(0,0,0,.3);border:1px solid rgba(226,193,90,.3);display:grid;place-items:center;font-size:clamp(1.4rem,6.5vw,1.8rem);font-weight:900;color:#f2d98a}
+.code-btns{display:flex;gap:10px}
+.seats-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.seats-head h2{font-size:1.2rem}
+.seats{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important}
+.seats .pseat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);text-align:center;min-height:132px}
+.seats .pseat .seat-av{width:58px;height:58px}
+.seats .pseat.me .seat-av{box-shadow:0 0 0 3px rgba(226,193,90,.45)}
+.pseat .nm{font-weight:800;font-size:.95rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:.7rem;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:#cfe0d6;border:0;font-family:var(--font)}
+.tag.gold{background:rgba(226,193,90,.18);color:var(--gold-solid)}
+.tag.rm{cursor:pointer}
+.seats .pseat.empty{background:none;border:1.5px dashed rgba(255,255,255,.2);color:var(--muted);padding:0}
+.seats .pseat.empty>.plus,.seat-add .plus{width:52px;height:52px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.3);display:grid;place-items:center;font-size:1.4rem}
+.seats .pseat.empty>span:last-child{font-size:.88rem}
+.seat-add{width:100%;height:100%;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:none;border:0;color:var(--ink);font:inherit;font-weight:800;border-radius:22px}
+.dm-setup .seg{display:flex;background:rgba(0,0,0,.3);border-radius:999px;padding:4px;gap:2px}
+.dm-setup .seg .chip{flex:1;border:0;background:none;border-radius:999px;padding:9px 4px;font-size:.86rem;color:#cfe0d6;white-space:nowrap}
+.dm-setup .seg .chip[aria-checked="true"]{background:var(--gold);color:var(--gold-dark);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.dm-setup .seg .chip:disabled:not([aria-checked="true"]){opacity:.5}
+.w-bottom{position:sticky;bottom:0;padding:16px 0 6px;margin-top:-4px;background:linear-gradient(transparent,#051f16 45%);display:flex;flex-direction:column;align-items:stretch;z-index:3}
+.w-bottom .host-wait{text-align:center;margin:0;padding:10px;border-radius:999px;background:rgba(0,0,0,.35)}
+.tnames{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tnames .tbox{border:0;padding:0;background:none}
+.tnames .tbox b,.tnames .tname{display:block;width:100%;text-align:center;border-radius:999px;padding:9px 12px;font-weight:800;font-size:.95rem;min-height:40px}
+.tnames .tbox.team0 b,.tnames .tbox.team0 .tname{background:rgba(255,90,130,.16);border:1.5px solid rgba(255,122,154,.6);color:#ffb0c4}
+.tnames .tbox.team1 b,.tnames .tbox.team1 .tname{background:rgba(80,150,255,.16);border:1.5px solid rgba(111,177,255,.6);color:#b4d2ff}
+.tnames .tname:focus{border-style:solid;border-color:var(--gold-solid)}
+.ttable{position:relative;height:250px}
+.ttable .oval{position:absolute;left:50%;top:50%;width:min(56%,210px);height:110px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#23874f,#0f4f2e);box-shadow:0 0 0 6px #8a5427,0 0 0 8px #c08a4a,0 14px 30px rgba(0,0,0,.5);display:grid;place-items:center;color:#cfe6d6;font-family:var(--display);font-size:.85rem}
+.ttable .tmem{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;color:var(--ink);font:inherit;width:96px}
+.ttable .tmem .seat-av{width:56px;height:56px;border:3px solid}
+.ttable .tmem.team0 .seat-av{border-color:#ff7a9a;box-shadow:0 0 14px rgba(255,90,130,.5)}
+.ttable .tmem.team1 .seat-av{border-color:#6fb1ff;box-shadow:0 0 14px rgba(80,150,255,.5)}
+.ttable .tmem .nm{font-weight:800;font-size:.85rem;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.5);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttable .tmem.picked .seat-av{box-shadow:0 0 0 4px var(--gold-solid),0 0 18px rgba(226,193,90,.8)}
+.ttable .tmem.picked{animation:tpulse .8s ease-in-out infinite alternate}
+.t-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.t-actions .small-note{flex:1}
+/* picture sheet */
+.av-sheet{border-radius:30px 30px 0 0!important;border:0!important;border-top:1px solid rgba(255,255,255,.1)!important;background:#0b3527!important;animation:sheetUp .28s cubic-bezier(.2,.9,.3,1) both}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.handle{width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:0 auto 12px}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.av-sheet .avpick{gap:10px}
+/* domino table: player strip that fades into the room */
+.plate,.plate .pn,.plate .ps,.plate .tl{background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
+.plate .pn{color:#fff3d6!important;padding:0!important;font-size:.95rem}.plate .ps{padding:0!important;color:#ffd66b;font-size:.85rem}.plate .tl{padding:0!important;font-size:.6rem;font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp.team0 .tl{color:#ff9ab3!important}.pp.team1 .tl{color:#9cc8ff!important}
+.dav{border-width:2.5px!important;box-shadow:0 0 0 3px rgba(18,9,3,.9),0 6px 14px rgba(0,0,0,.5)!important}
+.plate{margin-left:-26px!important;padding:6px 40px 6px 34px;border-radius:999px!important;min-width:130px!important;max-width:200px!important;gap:0;
+ background:linear-gradient(90deg,rgba(18,9,3,.9),rgba(18,9,3,.6) 55%,rgba(18,9,3,0))!important}
+.plate .tl::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}
+.pp.team0 .tl::before{background:#ff6b93;box-shadow:0 0 6px #ff6b93}.pp.team1 .tl::before{background:#5aa8ff;box-shadow:0 0 6px #5aa8ff}
+.pp.team0 .dav{border-color:#ff7a9a!important}.pp.team1 .dav{border-color:#6fb1ff!important}
 </style>
 </head>
 <body>
@@ -829,7 +927,7 @@ function lanHTML(){
   if(!native||!native.lanHost)return "";
   const list=lanRooms.length?lanRooms.map((r,i)=>`<button class="btn lan-room" type="button" data-act="lanjoin" data-id="${i}"><span>📶 أوضة ${esc(r.name||"")}</span><span class="code-pill">${esc(r.code||"")}</span></button>`).join("")
     :`<p class="muted" style="margin:0">بندوّر على أوض… اتأكد إنك على نفس الواي فاي بتاع صاحب الأوضة.</p>`;
-  return `<div class="panel"><h2>أوض على نفس الواي فاي</h2>
+  return `<div class="panel" id="lan"><h2>📶 أوض على نفس الواي فاي</h2>
     <p class="muted" style="margin:0">من غير نت: كله يبقى على نفس الواي فاي (أو هوت سبوت موبايل واحد منكم).</p>
     <button class="btn" type="button" data-act="lancreate">📶 اعمل أوضة ${GAME_NAME[myGame]} على الواي فاي</button>
     ${list}
@@ -889,80 +987,105 @@ function rulesHTML(){
   return `<div class="rules">${r("c5","نزّل كارت بنفس اللون أو نفس الرقم")}${r("bS","تخطي: اللي بعدك يتخطى دوره")}${r("dR","عكس: اللعب يلف بالعكس")}${r("aD","+2: اللي بعدك يسحب ٢ ويتخطى")}${r("W","جوكر: اختار اللون اللي يكمّل")}${r("W4","جوكر +4: اللي بعدك يسحب ٤ ويلعب دوره عادي")}</div>
   <p class="muted" style="font-size:.92rem">قبل ما تنزّل الكارت قبل الأخير دوس <b>«أونو!»</b>. لو نسيت، أي حد يقدر يمسكك وتسحب ٢. لو معاكش لعب اللعبة بتسحبلك كارت لوحدها، ولو برضو مينفعش بتسحبلك كارت كمان بس، وبعدها الدور بيعدّي. أول واحد يخلّص كروته يكسب.</p>`;
 }
+const meFace=()=>`<img class="pic" src="${PIC_URL[myPic]}" alt="">`;
+const GAME_ART={
+  uno:()=>["c2","bS","a7"].map((c,i)=>cardHTML(c,"",null,`transform:rotate(${[-15,-1,13][i]}deg) translateY(${i===1?-6:0}px)`)).join(""),
+  domino:()=>tileHTML(6,6,"v art-t a1")+tileHTML(3,5,"v art-t a2")
+};
 function lobbyHTML(){
-  const fan=["a7","bS","W4","d2"].map((c,i)=>cardHTML(c,"",null,`transform:rotate(${[-16,-6,5,15][i]}deg) translateY(${i%3?-8:0}px)`)).join("");
-  return `<div class="lobby-body">
-    <div class="hero">
-      <div class="fan" aria-hidden="true">${fan}</div>
-      <h1>ترفيه <em>العيلة</em></h1>
-      <p class="muted">كوتشينة ألوان ودومينو مع العيلة والصحاب، كل واحد من موبايله.</p>
+  const lanOk=!!(native&&native.lanHost);
+  return `<div class="lobby-body v2">
+    <div class="h-top">
+      <div><h1 class="h-title goldtext">ترفيه العيلة</h1><p class="h-sub">العبوا سوا، كل واحد من موبايله</p></div>
+      ${lanOk?`<button type="button" class="pill" data-act="lanscroll">📶 واي فاي</button>`:""}
     </div>
     ${netNotice()}
-    <form class="panel" id="f-name" autocomplete="off">
-      ${gamePickHTML()}
-      <div class="field"><label for="in-name">اسمك في اللعبة</label><input type="text" id="in-name" maxlength="14" placeholder="مثلاً: أحمد" value="${esc(myName)}"></div>
-      ${avPicker()}
-      <button class="btn primary" type="submit">اعمل أوضة ${GAME_NAME[myGame]}</button>
-      <div class="field"><label for="in-code">أو ادخل بكود أوضة صاحبك</label>
-        <div class="row"><input type="text" id="in-code" class="code-input" maxlength="${CODE_LEN}" placeholder="ABCDE" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="btn" type="button" data-act="join">ادخل</button></div>
+    <form id="f-name" class="v2-form" autocomplete="off">
+      <div class="vcard me-card">
+        <button type="button" class="me-av" data-act="avsheet" aria-label="غيّر صورتك">${meFace()}<span class="pencil" aria-hidden="true">✎</span></button>
+        <div class="field"><label for="in-name">اسمك في اللعبة</label><input type="text" id="in-name" maxlength="14" placeholder="مثلاً: أحمد" value="${esc(myName)}"></div>
       </div>
+      <span class="lbl">هتلعبوا إيه؟</span>
+      <div class="games" role="radiogroup" aria-label="اللعبة">${["uno","domino"].map(g=>`<button type="button" role="radio" aria-checked="${myGame===g}" class="game-card ${g}" data-act="game" data-id="${g}">
+        ${myGame===g?'<span class="check" aria-hidden="true">✓</span>':""}<span class="g-art" aria-hidden="true">${GAME_ART[g]()}</span>
+        <b>${GAME_NAME[g]}</b><small>${g==="domino"?"٢ لحد ٤ لاعيبة":"٢ لحد ١٠ لاعيبة"}</small></button>`).join("")}</div>
+      <button class="btn primary big" type="submit">اعمل أوضة ${GAME_NAME[myGame]}</button>
+      <div class="or">أو ادخل أوضة صاحبك</div>
+      <div class="join"><input type="text" id="in-code" class="code-input" maxlength="${CODE_LEN}" placeholder="الكود" aria-label="كود الأوضة" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="btn primary" type="button" data-act="join">ادخل</button></div>
     </form>
     ${lanHTML()}
-    <div class="panel"><h2>إزاي تتلعب ${GAME_NAME[myGame]}</h2>${rulesHTML()}</div>
+    <details class="panel rules-card"><summary>إزاي تتلعب ${GAME_NAME[myGame]}</summary>${rulesHTML()}</details>
   </div>`;
 }
 // A player's face: their chosen emoji, 🤖 for bots, or the first letter of the name for older apps.
 const hasPic=p=>!p.bot&&Number.isInteger(p.pic)&&p.pic>=0&&p.pic<PIC_URL.length;
 function avOf(p){if(hasPic(p))return `<img class="pic" src="${PIC_URL[p.pic]}" alt="">`;return p.bot?"🤖":(p.av?esc(String(p.av).slice(0,8)):esc((p.name||"؟").trim().charAt(0)))}
+function avSheetHTML(){
+  if(!avSheet)return "";
+  return `<div class="sheet-bg" data-act="avclose"><div class="sheet av-sheet" role="dialog" aria-label="اختار صورتك"><div class="handle" aria-hidden="true"></div>
+    <div class="sheet-top"><h2>اختار صورتك</h2><button type="button" class="pill" data-act="avclose">تم</button></div>
+    <div class="avpick" role="radiogroup" aria-label="الصورة">${PIC_URL.map((u,i)=>`<button type="button" class="avopt" role="radio" aria-checked="${i===myPic}" aria-label="صورة ${i+1}" data-act="av" data-id="${i}"><img src="${u}" alt=""></button>`).join("")}</div>
+  </div></div>`;
+}
 function avPicker(){return `<div class="field"><span class="lbl-av">اختار الأفتار بتاعك</span><div class="avpick" role="radiogroup" aria-label="الأفتار">${PIC_URL.map((u,i)=>`<button type="button" class="avopt" role="radio" aria-checked="${i===myPic}" aria-label="أفتار ${i+1}" data-act="av" data-id="${i}"><img src="${u}" alt=""></button>`).join("")}</div></div>`}
 // Domino room settings: the owner picks, everyone sees. With 4 players the owner can also split the teams.
-let teamPick=null;
+let teamPick=null,avSheet=false;
 function dmSetupHTML(){
   const st=dmSettings(room),owner=hostOf(room)===myId,four=room.players.length===4;
   const chip=(key,val,label,dis)=>`<button type="button" class="chip" role="radio" aria-checked="${String(st[key])===String(val)}" ${owner&&!dis?`data-act="dmset" data-id="${key}:${val}"`:"disabled"}>${label}</button>`;
-  let teams="";
-  if(st.teams&&four){
-    const t=dmTeamOf(room);
-    const box=k=>`<div class="tbox team${k}">${owner?`<input class="tname" id="tn${k}" data-team="${k}" maxlength="16" value="${esc((room.teamNames||[])[k]||"")}" placeholder="الفريق ${TEAM_NAME[k]}" aria-label="اسم الفريق ${TEAM_NAME[k]}" enterkeyhint="done">`:`<b>${esc(teamLabel(room,k))}</b>`}${room.players.filter(p=>t[p.id]===k).map(p=>`<button type="button" class="tmem ${teamPick===p.id?"picked":""}" ${owner?`data-act="tpick" data-id="${esc(p.id)}"`:"disabled"}><span class="li-av">${avOf(p)}</span>${p.id===myId?"إنت":esc(p.name)}</button>`).join("")}</div>`;
-    teams=`<div class="tboxes">${box(0)}${box(1)}</div>
-      ${owner?`<p class="muted small-note">اكتب اسم لكل فريق، ودوس على لاعب وبعدين على لاعب في الفريق التاني عشان يتبدلوا. الشركا هيقعدوا قصاد بعض.</p><button type="button" class="btn small" data-act="tshuffle">🔀 وزّع عشوائي</button>`:`<p class="muted small-note">صاحب الأوضة هو اللي بيظبط الفرق.</p>`}`;
-  }
-  return `<div class="dm-setup">
-    <span class="lbl-av">الحساب</span>
-    <div class="chips" role="radiogroup" aria-label="الحساب">${chip("score","101","لحد 101")}${chip("score","150","لحد 150")}${chip("score","200","لحد 200")}${chip("score","open","نقط من غير نهاية")}${chip("score","rounds","جولات بس")}</div>
-    <span class="lbl-av">طريقة اللعب</span>
-    <div class="chips" role="radiogroup" aria-label="طريقة اللعب">${chip("teams",false,"كل واحد لوحده")}${chip("teams",true,"فريقين"+(four?"":" (محتاجين ٤)"),!four)}</div>
+  return `<div class="vcard dm-setup">
+    <span class="lbl">الحساب</span>
+    <div class="seg" role="radiogroup" aria-label="الحساب">${chip("score","101","101")}${chip("score","150","150")}${chip("score","200","200")}${chip("score","open","مفتوح")}${chip("score","rounds","جولات")}</div>
+    <span class="lbl">طريقة اللعب</span>
+    <div class="seg" role="radiogroup" aria-label="طريقة اللعب">${chip("teams",false,"كل واحد لوحده")}${chip("teams",true,four?"فريقين":"فريقين (محتاجين ٤)",!four)}</div>
     ${st.teams&&!four?`<p class="muted small-note">الفرق محتاجة ٤ لاعيبة بالظبط — هتلعبوا كل واحد لوحده لحد ما تبقوا ٤.</p>`:""}
-    ${teams}
+    ${owner?"":`<p class="muted small-note">صاحب الأوضة هو اللي بيختار.</p>`}
   </div>`;
+}
+// Four players in two teams: they sit round a little table, partners facing each other.
+function teamTableHTML(){
+  const owner=hostOf(room)===myId,t=dmTeamOf(room);
+  const a=room.players.filter(p=>t[p.id]===0),b=room.players.filter(p=>t[p.id]===1);
+  const spots=[[a[0],50,14],[b[0],86,50],[a[1],50,86],[b[1],14,50]];
+  const name=k=>`<div class="tbox team${k}">${owner?`<input class="tname" id="tn${k}" data-team="${k}" maxlength="16" value="${esc((room.teamNames||[])[k]||"")}" placeholder="الفريق ${TEAM_NAME[k]}" aria-label="اسم الفريق ${TEAM_NAME[k]}" enterkeyhint="done">`:`<b>${esc(teamLabel(room,k))}</b>`}</div>`;
+  return `<div class="tnames">${name(0)}${name(1)}</div>
+    <div class="ttable" role="list"><div class="oval" aria-hidden="true">قصاد بعض</div>
+      ${spots.map(([p,x,y])=>p?`<button type="button" role="listitem" class="tmem team${t[p.id]} ${teamPick===p.id?"picked":""}" style="left:${x}%;top:${y}%" ${owner?`data-act="tpick" data-id="${esc(p.id)}"`:"disabled"} aria-label="${esc(p.name)} — ${esc(teamLabel(room,t[p.id]))}"><span class="seat-av">${avOf(p)}</span><span class="nm">${p.id===myId?"إنت":esc(p.name)}</span></button>`:"").join("")}
+    </div>
+    ${owner?`<div class="t-actions"><p class="muted small-note">دوس على لاعب وبعدين على لاعب من الفريق التاني عشان يتبدلوا.</p><button type="button" class="pill" data-act="tshuffle">🔀 وزّع عشوائي</button></div>`:`<p class="muted small-note">صاحب الأوضة هو اللي بيظبط الفرق.</p>`}`;
 }
 function hostWait(){return `<p class="muted host-wait">مستنيين ${esc(nameOf(room,hostOf(room))||"صاحب الأوضة")} (صاحب الأوضة) يبدأ اللعب…</p>`}
 function waitingHTML(){
   const inRoom=room.players.some(p=>p.id===myId)||(room.waiting||[]).some(p=>p.id===myId);
-  const n=room.players.length;
-  return `<div class="lobby-body">
-    <div class="topbar"><button class="btn small" data-act="leave">خروج</button><span class="muted">أوضة الانتظار</span></div>
-    ${netNotice()}
-    ${lan?`<div class="panel" style="align-items:center;text-align:center">
-      <span class="lan-badge">📶 أوضة على الواي فاي — من غير نت</span>
-      <span class="muted">صحابك يفتحوا اللعبة وهما على نفس الواي فاي، وهيلاقوا الأوضة تحت «أوض على نفس الواي فاي». أو يكتبوا العنوان ده:</span>
+  const n=room.players.length,max=maxPlayers(room),dm=isDm(room);
+  const teams=dm&&dmSettings(room).teams&&n===4;
+  const seat=p=>{const me=p.id===myId,host=p.id===hostOf(room);
+    return `<li class="pseat ${me?"me":""}">
+      ${me&&inRoom?`<button type="button" class="seat-av" data-act="avsheet" aria-label="غيّر صورتك">${avOf(p)}<span class="pencil" aria-hidden="true">✎</span></button>`:`<span class="seat-av">${avOf(p)}</span>`}
+      <span class="nm">${esc(p.name)}${me?" (إنت)":""}</span>
+      ${p.bot?(inRoom?`<button type="button" class="tag rm" data-act="rmbot" data-id="${esc(p.id)}" aria-label="شيل ${esc(p.name)}">بوت · شيل ✕</button>`:'<span class="tag">بوت</span>'):host?'<span class="tag gold">صاحب الأوضة</span>':""}
+    </li>`};
+  const add=inRoom&&n<max?`<li class="pseat empty"><button type="button" class="seat-add" data-act="addbot"><span class="plus" aria-hidden="true">+</span>ضيف بوت</button></li>`:"";
+  const free=Math.max(0,(dm?max:2)-n-(add?1:0));
+  const empty=Array.from({length:free},()=>`<li class="pseat empty" aria-hidden="true"><span class="plus">⏳</span><span>مستني حد…</span></li>`).join("");
+  const code=lan?`<div class="vcard code-card"><span class="lan-badge">📶 أوضة على الواي فاي — من غير نت</span>
+      <span class="muted small-note">صحابك يفتحوا اللعبة على نفس الواي فاي وهيلاقوا الأوضة، أو يكتبوا العنوان ده:</span>
       <div class="bigcode ipcode" dir="ltr">${esc(lan.ip||lan.host)}</div>
-      ${lan.owner?`<span class="muted" style="font-size:.85rem">خلّي اللعبة مفتوحة على موبايلك — الأوضة شغالة منه.</span>`:""}
-    </div>`:`<div class="panel" style="align-items:center;text-align:center">
-      <span class="muted">ابعت الكود ده لصحابك عشان يدخلوا</span>
-      <div class="bigcode">${esc(room.code)}</div>
-      <div class="row" style="width:100%"><button class="btn small" data-act="share">شارك الكود</button><button class="btn small" data-act="copy">انسخ الكود</button></div>
-    </div>`}
-    <div class="panel">
-      <span class="game-badge">${gameIcon(room.game)} ${GAME_NAME[room.game==="domino"?"domino":"uno"]}</span>
-      <h2>اللاعيبة (${n}/${maxPlayers(room)})</h2>
-      <ul class="players-list">${room.players.map(p=>`<li><span><span class="li-av">${avOf(p)}</span> ${esc(p.name)}${p.id===myId?" (إنت)":""}</span>${p.bot?(inRoom?`<button class="btn small" data-act="rmbot" data-id="${esc(p.id)}" aria-label="شيل ${esc(p.name)}">شيل</button>`:'<span class="badge">بوت</span>'):p.id===hostOf(room)?'<span class="badge">صاحب الأوضة</span>':""}</li>`).join("")}</ul>
-      ${inRoom?avPicker():""}
-      ${isDm(room)&&inRoom?dmSetupHTML():""}
-      ${inRoom?`<button class="btn" data-act="addbot" ${n>=maxPlayers(room)?"disabled":""}>🤖 ضيف بوت</button>`:""}
-      ${inRoom?(hostOf(room)===myId?`<button class="btn primary" data-act="start" ${n<2?"disabled":""}>${n<2?"مستنيين لاعيبة كمان…":"يلا نبدأ ("+n+" لاعيبة)"}</button>`:hostWait())
-        :`<div class="field"><label for="in-name">اسمك</label><input type="text" id="in-name" maxlength="14" value="${esc(myName)}"></div>${avPicker()}<button class="btn primary" data-act="joinroom">ادخل الأوضة</button>`}
-    </div>
+      ${lan.owner?`<span class="muted small-note">خلّي اللعبة مفتوحة على موبايلك — الأوضة شغالة منه.</span>`:""}</div>`
+    :`<div class="vcard code-card"><span class="lbl">كود الأوضة — ابعته لصحابك</span>
+      <div class="bigcode code-tiles" dir="ltr" aria-label="الكود ${esc(room.code)}">${[...String(room.code)].map(c=>`<b>${esc(c)}</b>`).join("")}</div>
+      <div class="code-btns"><button type="button" class="pill" data-act="share">📤 شارك</button><button type="button" class="pill" data-act="copy">📋 انسخ</button></div></div>`;
+  return `<div class="lobby-body v2 wait">
+    <div class="h-top"><button type="button" class="pill" data-act="leave">→ خروج</button><span class="pill game-badge">${gameIcon(room.game)} ${GAME_NAME[dm?"domino":"uno"]}</span></div>
+    ${netNotice()}
+    ${code}
+    <div class="seats-head"><h2>اللاعيبة ${n} من ${max}</h2>${inRoom?`<button type="button" class="pill small" data-act="avsheet">✎ صورتك</button>`:""}</div>
+    ${teams?teamTableHTML():`<ul class="players-list seats">${room.players.map(seat).join("")}${add}${empty}</ul>`}
+    ${dm&&inRoom?dmSetupHTML():""}
+    ${inRoom?`<div class="w-bottom">${hostOf(room)===myId?`<button class="btn primary big" data-act="start" ${n<2?"disabled":""}>${n<2?"مستنيين لاعيبة كمان…":"يلا نبدأ ▶"}</button>`:hostWait()}</div>`
+      :`<div class="vcard me-card"><button type="button" class="me-av" data-act="avsheet" aria-label="غيّر صورتك">${meFace()}<span class="pencil" aria-hidden="true">✎</span></button>
+          <div class="field"><label for="in-name">اسمك</label><input type="text" id="in-name" maxlength="14" value="${esc(myName)}"></div></div>
+        <div class="w-bottom"><button class="btn primary big" data-act="joinroom">ادخل الأوضة</button></div>`}
   </div>`;
 }
 // Seats sit on an ellipse around the table: you at the bottom, the others clockwise in playing order.
@@ -1410,7 +1533,7 @@ function render(){
   const h2=$("hand");if(h2)h2.scrollLeft=sl;
   maybeAutoDraw();
   tickTimer();
-  const lh=overHTML()+updateHTML()+(pendingWild?`<div class="sheet-bg" data-act="cancelwild"><div class="sheet" role="dialog" aria-label="اختار لون"><h2>اختار اللون اللي يكمّل</h2><div class="swatches">${"abcd".split("").map(c=>`<button class="swatch" style="--c:${COLOR_VAR[c]}" data-color="${c}">${COLOR_NAME[c]}</button>`).join("")}</div><button class="btn small" data-act="cancelwild">إلغاء</button></div></div>`:"");
+  const lh=overHTML()+updateHTML()+avSheetHTML()+(pendingWild?`<div class="sheet-bg" data-act="cancelwild"><div class="sheet" role="dialog" aria-label="اختار لون"><h2>اختار اللون اللي يكمّل</h2><div class="swatches">${"abcd".split("").map(c=>`<button class="swatch" style="--c:${COLOR_VAR[c]}" data-color="${c}">${COLOR_NAME[c]}</button>`).join("")}</div><button class="btn small" data-act="cancelwild">إلغاء</button></div></div>`:"");
   if(lh!==lastLayer){lastLayer=lh;$("layer").innerHTML=lh}
   runCounts();
 }
@@ -1433,7 +1556,7 @@ document.addEventListener("click",e=>{
   const cd=e.target.closest("[data-card]");
   if(cd){onCard(cd.dataset.card,cd);return}
   const b=e.target.closest("[data-act]");
-  if(b&&!b.disabled){if((b.dataset.act==="cancelwild"||b.dataset.act==="cancelside"||b.dataset.act==="later")&&e.target!==b&&!e.target.matches("button"))return;act(b.dataset.act,b.dataset.id)}
+  if(b&&!b.disabled){if((b.dataset.act==="cancelwild"||b.dataset.act==="avclose"||b.dataset.act==="cancelside"||b.dataset.act==="later")&&e.target!==b&&!e.target.matches("button"))return;act(b.dataset.act,b.dataset.id)}
 });
 function onTile(t,el){
   if(!room||room.status!=="playing"||!isDm(room))return;
@@ -1467,8 +1590,12 @@ function act(a,id){
   if(a==="copy"){const t=room?room.code:"";try{navigator.clipboard.writeText(t).then(()=>toast("الكود اتنسخ"),()=>toast("الكود: "+t))}catch(e){toast("الكود: "+t)}return}
   if(a==="share"){const t="تعالى نلعب ترفيه العيلة 🎴 كود الأوضة: "+(room?room.code:"");if(native&&native.share)native.share(t);else toast(t);return}
   if(a==="av"){const i=parseInt(id,10);if(!(i>=0&&i<PIC_SVG.length))return;myPic=i;store.set("shella.pic",String(i));
+    avSheet=false;
     if(room&&room.status!=="playing"&&room.players.concat(room.waiting||[]).some(p=>p.id===myId))mutate(s=>ops.join(s,myId,myName,myLook()));
     render();return}
+  if(a==="avsheet"){avSheet=true;render();return}
+  if(a==="avclose"){avSheet=false;render();return}
+  if(a==="lanscroll"){const el=$("lan");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(a==="lancreate"){if(!readName())return;createLanRoom();return}
   if(a==="lanjoin"){if(!readName())return;const r=lanRooms[Number(id)];if(r)joinLan(r.host,r.port,r.code);return}
   if(a==="lanip"){if(!readName())return;joinLan(($("in-ip").value||"").trim(),47321,null);return}
@@ -1500,7 +1627,7 @@ function act(a,id){
 }
 setInterval(()=>{tickTimer();botTick()},500);
 // Android back button: close the color picker first.
-window.shellaBack=function(){if(update){update=null;render();return true}if(pendingWild){pendingWild=null;render();return true}if(pendingTile){pendingTile=null;render();return true}return false};
+window.shellaBack=function(){if(update){update=null;render();return true}if(avSheet){avSheet=false;render();return true}if(pendingWild){pendingWild=null;render();return true}if(pendingTile){pendingTile=null;render();return true}return false};
 
 function boot(){
   myId=store.get("shella.pid");
