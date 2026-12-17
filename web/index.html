@@ -104,6 +104,106 @@ input::placeholder{color:rgba(245,233,200,.4)}
 .lbl-av{font-size:.9rem;color:var(--muted);font-weight:700}
 .upbar{height:10px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden;margin:4px 0 12px;border:1px solid var(--line)}
 .upbar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+/* dominoes */
+.tile{direction:ltr;display:inline-flex;flex:none;background:linear-gradient(160deg,#fffdf6,#ece2c8);border:1px solid #b9a571;border-radius:calc(var(--u,20px)*.22);box-shadow:0 2px 4px rgba(0,0,0,.45),inset 0 1px 0 #fff;vertical-align:middle;transition:transform .15s,box-shadow .15s,opacity .15s}
+.tile.v{flex-direction:column;width:var(--u,20px);height:calc(var(--u,20px)*2)}
+.tile.h{flex-direction:row;width:calc(var(--u,20px)*2);height:var(--u,20px)}
+.tile .half{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:15%;gap:7%}
+.tile.v .half+.half{border-top:1.5px solid #a88624}
+.tile.h .half+.half{border-left:1.5px solid #a88624}
+.tile .half i{border-radius:50%}
+.tile .half i.p{background:radial-gradient(circle at 35% 35%,#4a4438,#14110c)}
+.tile.mini{--u:13px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.tile.big{--u:clamp(28px,8.6vw,38px)}
+.tile.end{box-shadow:0 0 0 2px var(--gold-solid),0 0 10px rgba(226,193,90,.7)}
+.tile-btn{background:none;border:0;padding:0;margin:0;cursor:pointer;flex:none;border-radius:8px}
+.hand.tiles{gap:8px;align-items:flex-end}
+.hand.tiles .tile.ok{transform:translateY(-8px);box-shadow:0 0 0 2px var(--gold-solid),0 8px 16px rgba(0,0,0,.5),0 0 14px rgba(226,193,90,.6)}
+.hand.tiles .tile.dim{opacity:.5}
+.felt.dm{gap:10px}
+.chain{display:flex;flex-direction:column;align-items:stretch;gap:3px;max-width:88%;max-height:74%;overflow:auto;position:relative;z-index:1}
+.crow{display:flex;align-items:center;justify-content:flex-start;gap:2px}
+.crow.rev{flex-direction:row-reverse}
+.chain-empty{color:var(--muted);font-size:.92rem;text-align:center;max-width:70%;margin:0;position:relative;z-index:1}
+.market{position:relative;z-index:1;font-size:.76rem;padding:0 10px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--muted)}
+.gamepick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.gopt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:118px;padding:12px 8px;border-radius:14px;border:1.5px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);font-family:var(--font);font-size:1rem;cursor:pointer}
+.gopt small{color:var(--muted);font-size:.8rem}
+.gopt[aria-checked="true"]{border-color:var(--gold-solid);background:rgba(226,193,90,.12);box-shadow:0 0 0 3px rgba(226,193,90,.3)}
+.gopt .tile.mini{--u:20px}
+.mini-card .card{--cw:30px;border-width:1.5px}
+.game-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:2px 12px 2px 6px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-weight:800;font-size:.9rem}
+.game-badge .tile.mini{--u:10px}.game-badge .mini-card .card{--cw:18px}
+.dm-rules{margin:0;padding-inline-start:20px;line-height:1.75;font-size:.95rem}
+.scores{width:100%;border-collapse:collapse;font-size:.88rem;margin:4px 0 8px}
+.scores th{color:var(--muted);font-weight:700;padding:4px;text-align:start;border-bottom:1px solid var(--line)}
+.scores td{padding:5px 4px;border-bottom:1px solid rgba(214,175,55,.15)}
+.scores tr.win td{color:var(--gold-solid)}
+.scores .li-av{width:26px;height:26px}
+.sheet h2 .tile{margin-inline:4px}
+/* domino table, played sideways */
+body.dm-mode{background:radial-gradient(120% 100% at 50% 45%,#2f9c5c,#1b7d45 55%,#0f5c32) fixed,#145f35}
+body.dm-mode .app{max-width:none;padding:6px max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px))}
+.dmx{flex:1;min-height:0;display:grid;grid-template-rows:auto 1fr auto;gap:2px;position:relative}
+.dm-top{display:flex;justify-content:space-evenly;align-items:flex-start;direction:ltr;gap:8px}
+.dm-mid{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 64px}
+.dm-status{position:absolute;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--display);font-weight:700;font-size:1rem;padding:1px 14px;border-radius:999px;background:rgba(0,40,20,.45);color:#fff}
+.dm-status.mine{background:var(--gold);color:var(--gold-dark)}
+.dm-msg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;font-size:.82rem;color:#e6f4ea;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.dmx .chain{max-width:100%;max-height:100%;overflow:visible;gap:4px}
+.dmx .chain .tile{box-shadow:0 3px 5px rgba(0,0,0,.35),inset 0 1px 0 #fff}
+.dmx .chain .tile.end{box-shadow:0 0 0 2px #ffe27a,0 0 12px rgba(255,226,122,.8)}
+.dmx .chain-empty{color:#e6f4ea;font-size:1rem}
+.market-box{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 8px 6px;border-radius:10px;background:rgba(0,30,15,.55);border:1px solid rgba(255,255,255,.15);color:#fff}
+.market-box b{font-family:var(--display);font-size:1.2rem;line-height:1}
+.market-box small{font-size:.66rem;color:#cfe6d6}
+.mk-icon{display:flex}.mk-icon .tile{--u:11px;margin-inline:-2px}
+.dm-bot{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:8px;direction:ltr}
+.dmx .hand{justify-content:center;padding:14px 4px 2px;min-width:0;scroll-padding-inline:4px}
+.dmx .hand .tile.big{--u:clamp(24px,8.6vh,40px)}
+.dmx .hand.tiles .tile.dim{opacity:1;filter:brightness(.55) saturate(.6)}
+.dmx .hand p{color:#e6f4ea}
+.dm-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;direction:rtl}
+.dm-corner{display:flex;gap:6px}
+.dm-corner .btn.small{padding:4px 10px;min-height:34px}
+.dm-side .code-pill{font-size:.75rem;padding:0 8px;letter-spacing:.15em}
+.dm-pips{font-size:.75rem;color:#e6f4ea;white-space:nowrap}
+.offline{color:#ffd0d0;font-size:.75rem}
+/* a player's corner */
+.pp{display:flex;align-items:center;direction:ltr}
+.dav{--a:clamp(40px,12vh,58px);position:relative;flex:none;width:var(--a);height:var(--a);border-radius:50%;background:#0a3a2d;border:2.5px solid #2c8fb0;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:2;display:grid;place-items:center;font-size:1.5rem}
+.dav img.pic{width:100%;height:100%;border-radius:50%;display:block}
+.pp.turn .dav{border-color:#ffd54a}
+.ring{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);transform:rotate(-90deg);pointer-events:none}
+.ring circle{fill:none;stroke-width:4}
+.ring .rbg{stroke:rgba(0,0,0,.35)}
+.ring .rfg{stroke:#ffcf3a;stroke-dasharray:100;stroke-dashoffset:0;stroke-linecap:round;transition:stroke-dashoffset .5s linear,stroke .3s}
+.ring.low .rfg{stroke:#ff5040}
+.tnum{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.28);font-family:var(--display);font-weight:700;font-size:calc(var(--a)*.46);color:#fff;text-shadow:0 2px 0 #7a3b00,0 0 6px rgba(0,0,0,.8)}
+.dcnt{position:absolute;right:-9px;bottom:-5px;min-width:20px;padding:0 4px;border-radius:6px;background:linear-gradient(#fffdf2,#e8dcc0);color:#2a2217;font-weight:800;font-size:.8rem;line-height:1.35;text-align:center;box-shadow:0 2px 3px rgba(0,0,0,.4);z-index:3}
+.plate{direction:rtl;display:flex;flex-direction:column;margin-left:-12px;min-width:clamp(92px,15vw,150px);max-width:170px;border-radius:9px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.35);text-align:center;line-height:1.3}
+.plate .tl{background:rgba(0,0,0,.32);color:#eef6ef;font-size:.68rem;font-weight:700;padding:1px 6px 1px 16px}
+.plate .pn{background:linear-gradient(#efd27a,#c49a2c);color:#3a2800;font-weight:800;font-size:.92rem;padding:2px 8px 2px 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate .ps{background:rgba(0,40,20,.8);color:#fff;font-weight:800;font-size:.84rem;padding:1px 8px 1px 18px;font-variant-numeric:tabular-nums;direction:ltr}
+.pp.team0 .pn{background:linear-gradient(#f39ab0,#c94f72);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.pp.team1 .pn{background:linear-gradient(#9cc2f2,#4e7fc6);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.pp.team0 .dav{border-color:#e46a8c}.pp.team1 .dav{border-color:#5f93dc}
+.pp.turn .dav{border-color:#ffd54a}
+/* domino setup in the waiting room */
+.dm-setup{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);border-radius:999px;padding:6px 12px;font-family:var(--font);font-size:.9rem;font-weight:700;cursor:pointer}
+.chip[aria-checked="true"]{border-color:var(--gold-solid);background:var(--gold);color:var(--gold-dark)}
+.chip:disabled[aria-checked="true"]{opacity:1}
+.tboxes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tbox{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;border:2px solid}
+.tbox.team0{border-color:#e46a8c;background:rgba(228,106,140,.12)}.tbox.team1{border-color:#5f93dc;background:rgba(95,147,220,.12)}
+.tmem{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:10px;border:1.5px solid transparent;background:rgba(0,0,0,.25);color:var(--ink);font-family:var(--font);font-size:.9rem;font-weight:700;cursor:pointer;text-align:start}
+.tmem.picked{border-color:var(--gold-solid);box-shadow:0 0 0 3px rgba(226,193,90,.35)}
+.tmem:disabled{opacity:1;cursor:default}
+.small-note{font-size:.82rem;margin:0}
+.scores tr.team0 td:first-child b{color:#f39ab0}.scores tr.team1 td:first-child b{color:#9cc2f2}
+.over .panel{max-height:94vh;overflow:auto}
 .avpick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:6px}
 .avopt{aspect-ratio:1;border-radius:50%;border:2px solid transparent;background:none;cursor:pointer;padding:0;transition:transform .15s;opacity:.82}
 .avopt img{width:100%;height:100%;border-radius:50%;display:block}
@@ -199,7 +299,9 @@ let client=null,online=false,myId=null;
 let roomCode=null,room=null,roomLoaded=false,loadTimer=null,joinIntent=false;
 // Wi-Fi rooms: lan is set while in one ({host,port,ip,owner}); the room travels through the owner's phone instead of the internet.
 let lan=null,ws=null,lanOut=null,mqttUp=false,lanRooms=[],lanLooking=false;
-let saidOne=false,pendingWild=null,update=null;
+let saidOne=false,pendingWild=null,update=null,pendingTile=null;
+// Which game a new room plays: "uno" (the color cards) or "domino".
+let myGame=store.get("shella.game")==="domino"?"domino":"uno";
 const RELEASE_API="https://api.github.com/repos/EngineerAhmedAbass/shella/releases/tags/latest";
 let myName=store.get("shella.name")||"";
 // Your portrait (an index into PIC_SVG). Players also carry a matching emoji so older app versions still show something.
@@ -243,14 +345,15 @@ const ops={
     if(p){if(same(p))return null;p.name=name;Object.assign(p,look);return s}
     s.waiting=s.waiting||[];
     const w=s.waiting.find(p=>p.id===pid);
-    if(s.status==="playing"){if(w){if(same(w))return null;w.name=name;Object.assign(w,look);return s}if(s.players.length+s.waiting.length>=MAX_PLAYERS)return null;s.waiting.push({id:pid,name,...look});s.msg=name+" مستني الجولة الجاية";return s}
-    if(s.players.length>=MAX_PLAYERS)return null;
+    if(s.status==="playing"){if(w){if(same(w))return null;w.name=name;Object.assign(w,look);return s}if(s.players.length+s.waiting.length>=maxPlayers(s))return null;s.waiting.push({id:pid,name,...look});s.msg=name+" مستني الجولة الجاية";return s}
+    if(s.players.length>=maxPlayers(s))return null;
     s.players.push({id:pid,name,...look});s.msg=name+" دخل الأوضة";return s;
   },
   start(s,pid){
     if(!s||s.status==="playing"||hostOf(s)!==pid)return null; // only the room owner starts a round
     s.players=s.players.concat(s.waiting||[]);s.waiting=[];
     if(!s.players.some(p=>p.id===pid)||s.players.length<2)return null;
+    if(isDm(s)){s.players=s.players.slice(0,DM_MAX);return dmOps.start(s)}
     s.deck=makeDeck();s.hands={};
     for(const p of s.players)s.hands[p.id]=s.deck.splice(-HAND,HAND);
     let c;for(;;){c=s.deck.pop();if(!isWild(c)&&/^\d$/.test(valOf(c)))break;s.deck.unshift(c)}
@@ -305,7 +408,7 @@ const ops={
   },
   addBot(s,pid){
     if(!s||s.status==="playing"||!s.players.some(p=>p.id===pid&&!p.bot))return null;
-    if(s.players.length+(s.waiting||[]).length>=MAX_PLAYERS)return null;
+    if(s.players.length+(s.waiting||[]).length>=maxPlayers(s))return null;
     const used=new Set(s.players.map(p=>p.name));
     const name=BOT_NAMES.find(n=>!used.has(n))||("بوت "+(s.players.length+1));
     s.players.push({id:"bot_"+Math.random().toString(36).slice(2,9),name,bot:true});
@@ -319,6 +422,7 @@ const ops={
   // The turn timer ran out: the turn passes to the next player. "tid" pins it to that exact turn.
   timeout(s,pid,tid){
     if(!s||s.status!=="playing"||(s.tid||0)!==tid||!s.players.some(p=>p.id===pid))return null;
+    if(isDm(s))return dmOps.timeout(s);
     const cur=s.players[s.turn];s.drew=false;s.drawn=null;s.draws=0;s.vulnerable=null;
     s.turn=nextTurn(s,1);s.msg="خلص وقت "+cur.name+" والدور عدّى";return s;
   },
@@ -330,7 +434,8 @@ const ops={
     const nm=s.players[idx].name;s.players.splice(idx,1);
     if(s.host===pid)s.host=(s.players.concat(s.waiting).find(p=>!p.bot)||{}).id||null; // the next human owns the room
     if(s.status==="playing"){
-      const h=s.hands[pid]||[];delete s.hands[pid];s.deck=shuffle(s.deck.concat(h));
+      const h=s.hands[pid]||[];delete s.hands[pid];s.deck=shuffle(s.deck.concat(h));s.passes=0;
+      if(s.teamsOn&&s.players.length!==4)s.teamsOn=false;
       const n=s.players.length;
       if(n<2){s.status="over";s.winner=n?s.players[0].id:null}
       else{if(idx<s.turn)s.turn--;else if(idx===s.turn){s.turn=s.dir===1?idx%n:(idx-1+n)%n;s.tid=(s.tid||0)+1;s.drew=false;s.drawn=null;s.draws=0}if(s.vulnerable===pid)s.vulnerable=null}
@@ -338,6 +443,159 @@ const ops={
     s.msg=nm+" خرج";return s;
   }
 };
+/* ---------- dominoes ----------
+   Double-six set (28 tiles), 2-4 players, 7 tiles each; the rest is the market (السوق) to draw from.
+   s.line is the chain on the table, left to right, each tile as [left,right]. */
+const DM_MAX=4,DM_HAND=7;
+const isDm=s=>!!s&&s.game==="domino";
+const maxPlayers=s=>isDm(s)?DM_MAX:MAX_PLAYERS;
+const tileNums=t=>t.split("-").map(Number);
+const pips=t=>{const [a,b]=tileNums(t);return a+b};
+const handPips=h=>(h||[]).reduce((n,t)=>n+pips(t),0);
+function dmSet(){const d=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)d.push(a+"-"+b);return shuffle(d)}
+const dmEnds=s=>s.line.length?[s.line[0][0],s.line[s.line.length-1][1]]:null;
+// The sides a tile can go on: "L", "R", both, or none. On an empty table anything goes.
+function dmSides(t,s){
+  const e=dmEnds(s);if(!e)return ["R"];
+  const [a,b]=tileNums(t);const r=[];
+  if(a===e[0]||b===e[0])r.push("L");
+  if((a===e[1]||b===e[1])&&!(e[0]===e[1]&&r.length))r.push("R");
+  return r;
+}
+const dmCanPlay=(s,pid)=>(s.hands[pid]||[]).some(t=>dmSides(t,s).length);
+const tileName=t=>{const [a,b]=tileNums(t);return a===b?"دبل "+a:"\u2066"+a+"|"+b+"\u2069"};
+// Room settings, chosen by the owner in the waiting room.
+//   score: "101" | "150" | "200" (play to that many points), "open" (points, no end), "rounds" (count rounds won)
+//   teams: two teams of two when there are exactly 4 players; partners sit opposite each other.
+const DM_SCORES=["101","150","200","open","rounds"];
+const dmSettings=s=>Object.assign({score:"101",teams:false},s.settings||{});
+const dmTarget=s=>{const v=dmSettings(s).score;return /^\d+$/.test(v)?+v:0};
+const TEAM_NAME=["الأحمر","الأزرق"];
+// The team of each player (0 or 1). Falls back to 1st+3rd vs 2nd+4th when the saved split no longer fits the room.
+function dmTeamOf(s){
+  const ids=s.players.map(p=>p.id);const t=s.teamOf||{};
+  const ok=ids.length===4&&ids.every(id=>t[id]===0||t[id]===1)&&ids.filter(id=>t[id]===0).length===2;
+  if(ok){const o={};ids.forEach(id=>o[id]=t[id]);return o}
+  const o={};ids.forEach((id,i)=>o[id]=i%2);return o;
+}
+const teamsOn=s=>!!s.teamsOn;
+const teamPips=(s,k)=>s.players.filter(p=>s.teamOf[p.id]===k).reduce((n,p)=>n+handPips(s.hands[p.id]),0);
+function dmEndRound(s,winner,why){
+  const mode=dmSettings(s).score;
+  s.status="over";s.winner=winner;s.lastWinner=winner||s.lastWinner||null;
+  s.points=s.points||{};s.wins=s.wins||{};s.tpoints=s.tpoints||[0,0];s.twins=s.twins||[0,0];
+  let pts=0,who="",total=0;
+  if(winner){
+    if(teamsOn(s)){
+      const k=s.teamOf[winner];pts=teamPips(s,1-k);who="الفريق "+TEAM_NAME[k];
+      s.twins[k]++;if(mode!=="rounds")s.tpoints[k]+=pts;total=s.tpoints[k];
+    }else{
+      pts=s.players.filter(p=>p.id!==winner).reduce((n,p)=>n+handPips(s.hands[p.id]),0);who=nameOf(s,winner);
+      s.wins[winner]=(s.wins[winner]||0)+1;if(mode!=="rounds")s.points[winner]=(s.points[winner]||0)+pts;total=s.points[winner];
+    }
+  }
+  s.roundPts=pts;
+  const target=dmTarget(s);
+  s.matchOver=!!(winner&&target&&total>=target);
+  s.matchWinner=s.matchOver?(teamsOn(s)?"t"+s.teamOf[winner]:winner):null;
+  s.msg=why+(winner&&mode!=="rounds"?" — "+who+" خد "+pts+" نقطة":"")+(s.matchOver?" — ووصل "+target+" وكسب الماتش!":"");
+  return s;
+}
+function dmResetScores(s){s.points={};s.wins={};s.tpoints=[0,0];s.twins=[0,0];s.matchOver=false;s.matchWinner=null}
+const dmOps={
+  start(s){
+    if(s.matchOver){s.points={};s.wins={};s.tpoints=[0,0];s.twins=[0,0];s.matchOver=false;s.matchWinner=null;s.lastWinner=null}
+    s.teamsOn=dmSettings(s).teams&&s.players.length===4;
+    if(s.teamsOn){
+      s.teamOf=dmTeamOf(s);
+      const a=s.players.filter(p=>s.teamOf[p.id]===0),b=s.players.filter(p=>s.teamOf[p.id]===1);
+      s.players=[a[0],b[0],a[1],b[1]];
+    }
+    s.deck=dmSet();s.hands={};
+    for(const p of s.players)s.hands[p.id]=s.deck.splice(-DM_HAND,DM_HAND);
+    s.line=[];s.passes=0;s.dir=1;s.round=(s.round||0)+1;
+    // The last winner starts; the first round goes to whoever holds the biggest double (or biggest tile).
+    let start=s.players.findIndex(p=>p.id===s.lastWinner);
+    if(start<0){
+      let best=-1;
+      s.players.forEach((p,i)=>{for(const t of s.hands[p.id]){const [a,b]=tileNums(t);const v=a===b?100+a:a+b;if(v>best){best=v;start=i}}});
+    }
+    s.turn=Math.max(0,start);s.tid=(s.tid||0)+1;
+    s.drew=false;s.drawn=null;s.draws=0;s.vulnerable=null;s.winner=null;s.status="playing";
+    s.msg="الجولة "+s.round+" بدأت — "+s.players[s.turn].name+" يبدأ";return s;
+  },
+  play(s,pid,t,side){
+    if(!s||s.status!=="playing"||s.players[s.turn].id!==pid)return null;
+    const h=s.hands[pid];const i=h.indexOf(t);if(i<0)return null;
+    const sides=dmSides(t,s);if(!sides.length)return null;
+    if(!sides.includes(side))side=sides[0];
+    const [a,b]=tileNums(t);const e=dmEnds(s);
+    h.splice(i,1);
+    if(!e)s.line.push([a,b]);
+    else if(side==="L")s.line.unshift(b===e[0]?[a,b]:[b,a]);
+    else s.line.push(a===e[1]?[a,b]:[b,a]);
+    s.passes=0;
+    const me=nameOf(s,pid);
+    if(!h.length)return dmEndRound(s,pid,me+" خلّص حجارته وكسب الجولة!");
+    s.turn=nextTurn(s,1);s.msg=me+" نزّل "+tileName(t);return s;
+  },
+  // No tile fits: draw from the market until one does. If the market runs out first, the turn passes.
+  draw(s,pid){
+    if(!s||s.status!=="playing"||s.players[s.turn].id!==pid||dmCanPlay(s,pid)||!s.deck.length)return null;
+    const h=s.hands[pid];let n=0;
+    while(s.deck.length&&!h.some(t=>dmSides(t,s).length)){h.push(s.deck.pop());n++}
+    const me=nameOf(s,pid);
+    if(h.some(t=>dmSides(t,s).length)){s.msg=me+" سحب "+n+" من السوق";return s}
+    s.msg=me+" سحب "+n+" والسوق خلص";return dmOps.pass(s,pid,true);
+  },
+  pass(s,pid,force){
+    if(!s||s.status!=="playing"||s.players[s.turn].id!==pid)return null;
+    if(!force&&(dmCanPlay(s,pid)||s.deck.length))return null;
+    s.passes=(s.passes||0)+1;
+    if(!force)s.msg=nameOf(s,pid)+" معهوش لعب وعدّى";
+    // Nobody can play: the game is blocked and the lightest hand wins.
+    if(s.passes>=s.players.length){
+      if(teamsOn(s)){
+        const a=teamPips(s,0),b=teamPips(s,1);
+        const w=a===b?null:s.players.find(p=>s.teamOf[p.id]===(a<b?0:1)).id;
+        return dmEndRound(s,w,w?"اللعب اتقفل، وأقل نقط مع الفريق "+TEAM_NAME[s.teamOf[w]]:"اللعب اتقفل والنقط متعادلة");
+      }
+      const sums=s.players.map(p=>({id:p.id,n:handPips(s.hands[p.id])})).sort((x,y)=>x.n-y.n);
+      const w=sums.length>1&&sums[0].n===sums[1].n?null:sums[0].id;
+      return dmEndRound(s,w,w?"اللعب اتقفل، وأقل نقط مع "+nameOf(s,w):"اللعب اتقفل والنقط متعادلة");
+    }
+    s.turn=nextTurn(s,1);return s;
+  },
+  setting(s,pid,key,val){
+    if(!s||!isDm(s)||s.status==="playing"||hostOf(s)!==pid)return null;
+    const st=dmSettings(s);
+    if(key==="score"&&DM_SCORES.includes(val)){if(st.score===val)return null;st.score=val;dmResetScores(s)}
+    else if(key==="teams"){const on=val===true||val==="1";if(on&&s.players.length!==4)return null;if(st.teams===on)return null;st.teams=on;s.teamOf=dmTeamOf(s);dmResetScores(s)}
+    else return null;
+    s.settings=st;return s;
+  },
+  swapTeams(s,pid,a,b){
+    if(!s||!isDm(s)||s.status==="playing"||hostOf(s)!==pid||s.players.length!==4)return null;
+    const t=dmTeamOf(s);if(!(a in t)||!(b in t)||t[a]===t[b])return null;
+    [t[a],t[b]]=[t[b],t[a]];s.teamOf=t;s.tpoints=[0,0];s.twins=[0,0];return s;
+  },
+  shuffleTeams(s,pid){
+    if(!s||!isDm(s)||s.status==="playing"||hostOf(s)!==pid||s.players.length!==4)return null;
+    const ids=shuffle(s.players.map(p=>p.id));const t={};ids.forEach((id,i)=>t[id]=i<2?0:1);s.teamOf=t;s.tpoints=[0,0];s.twins=[0,0];return s;
+  },
+  // Out of time: play the heaviest tile that fits, else draw, else pass.
+  timeout(s){
+    const cur=s.players[s.turn];const h=s.hands[cur.id]||[];
+    const fit=h.filter(t=>dmSides(t,s).length).sort((x,y)=>pips(y)-pips(x));
+    let out;
+    if(fit.length)out=dmOps.play(s,cur.id,fit[0],dmSides(fit[0],s)[0]);
+    else if(s.deck.length)out=dmOps.draw(s,cur.id);
+    else out=dmOps.pass(s,cur.id);
+    if(out&&out.status==="playing")out.msg="خلص وقت "+cur.name+" — "+out.msg;
+    return out;
+  }
+};
+window.__shellaDm={ops:dmOps,sides:dmSides}; // used by the automated tests
 // The room owner: whoever made the room, or the first human still in it if the owner left.
 function hostOf(s){const all=s.players.concat(s.waiting||[]);if(all.some(p=>p.id===s.host&&!p.bot))return s.host;return (all.find(p=>!p.bot)||{}).id}
 window.__shellaOps=ops; // used by the automated tests
@@ -415,7 +673,7 @@ function createRoom(){
   if(!online){toast("محتاج نت عشان تعمل أوضة");return}
   const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let code="";for(let i=0;i<CODE_LEN;i++)code+=A[Math.floor(Math.random()*A.length)];
   enterRoom(code);joinIntent=true;
-  room={code,status:"lobby",host:myId,players:[{id:myId,name:myName,...myLook()}],waiting:[],msg:myName+" عمل الأوضة",rev:1,by:myId,updatedAt:Date.now(),round:0};
+  room={code,game:myGame,status:"lobby",host:myId,players:[{id:myId,name:myName,...myLook()}],waiting:[],msg:myName+" عمل الأوضة",rev:1,by:myId,updatedAt:Date.now(),round:0};
   roomLoaded=true;clearTimeout(loadTimer);publish(room);render();
 }
 
@@ -459,7 +717,7 @@ function createLanRoom(){
   if(!r.port){toast("مقدرناش نفتح أوضة على الواي فاي — جرّب تاني");return}
   if(!r.ip)toast("اتأكد إنك متوصل بواي فاي أو فاتح هوت سبوت");
   enterLan({host:"127.0.0.1",port:r.port,ip:r.ip||"",owner:true},code);joinIntent=true;
-  room={code,status:"lobby",host:myId,lan:true,players:[{id:myId,name:myName,...myLook()}],waiting:[],msg:myName+" عمل الأوضة",rev:1,by:myId,updatedAt:Date.now(),round:0};
+  room={code,game:myGame,status:"lobby",host:myId,lan:true,players:[{id:myId,name:myName,...myLook()}],waiting:[],msg:myName+" عمل الأوضة",rev:1,by:myId,updatedAt:Date.now(),round:0};
   roomLoaded=true;publish(room);render();
 }
 function joinLan(host,port,code){
@@ -473,7 +731,7 @@ function lanHTML(){
     :`<p class="muted" style="margin:0">بندوّر على أوض… اتأكد إنك على نفس الواي فاي بتاع صاحب الأوضة.</p>`;
   return `<div class="panel"><h2>أوض على نفس الواي فاي</h2>
     <p class="muted" style="margin:0">من غير نت: كله يبقى على نفس الواي فاي (أو هوت سبوت موبايل واحد منكم).</p>
-    <button class="btn" type="button" data-act="lancreate">📶 اعمل أوضة على الواي فاي</button>
+    <button class="btn" type="button" data-act="lancreate">📶 اعمل أوضة ${GAME_NAME[myGame]} على الواي فاي</button>
     ${list}
     <div class="field"><label for="in-ip">أو اكتب عنوان الأوضة اللي ظاهر عند صاحبها</label>
       <div class="row"><input type="text" id="in-ip" inputmode="decimal" placeholder="192.168.1.5" dir="ltr" autocomplete="off"><button class="btn" type="button" data-act="lanip">ادخل</button></div></div>
@@ -510,7 +768,23 @@ function netNotice(){
   if(!online&&!lan)return `<div class="notice soft">مفيش نت؟ تقدروا تلعبوا على نفس الواي فاي من تحت.</div>`;
   return "";
 }
+const GAME_NAME={uno:"كوتشينة الألوان",domino:"دومينو"};
+const gameIcon=g=>g==="domino"?tileHTML(6,3,"v mini"):`<span class="mini-card">${cardHTML("a7")}</span>`;
+function gamePickHTML(){
+  return `<div class="field"><span class="lbl-av">هتلعبوا إيه؟</span><div class="gamepick" role="radiogroup" aria-label="اللعبة">${["uno","domino"].map(g=>`<button type="button" role="radio" aria-checked="${myGame===g}" class="gopt" data-act="game" data-id="${g}">${gameIcon(g)}<b>${GAME_NAME[g]}</b><small>${g==="domino"?"٢ لحد ٤ لاعيبة":"٢ لحد ١٠ لاعيبة"}</small></button>`).join("")}</div></div>`;
+}
+function dmRulesHTML(){
+  return `<ul class="dm-rules">
+    <li>كل لاعب بياخد ٧ حجارة، والباقي بيبقى في <b>السوق</b>.</li>
+    <li>نزّل حجر عليه نفس رقم أي طرف من طرفين السلسلة. لو ينفع على الطرفين اللعبة هتسألك.</li>
+    <li>معاكش لعب؟ اللعبة بتسحبلك من السوق لحد ما يطلعلك لعب. لو السوق خلص بتعدّي.</li>
+    <li>أول واحد يخلّص حجارته يكسب، وياخد مجموع النقط اللي فاضلة مع الباقيين.</li>
+    <li>لو محدش قادر يلعب، اللعب بيتقفل واللي معاه أقل نقط يكسب.</li>
+    <li>أول جولة يبدأها اللي معاه أكبر دبل، وبعد كده اللي كسب الجولة اللي فاتت.</li>
+  </ul>`;
+}
 function rulesHTML(){
+  if(myGame==="domino")return dmRulesHTML();
   const r=(c,t)=>`<div class="rule">${cardHTML(c)}<span>${t}</span></div>`;
   return `<div class="rules">${r("c5","نزّل كارت بنفس اللون أو نفس الرقم")}${r("bS","تخطي: اللي بعدك يتخطى دوره")}${r("dR","عكس: اللعب يلف بالعكس")}${r("aD","+2: اللي بعدك يسحب ٢ ويتخطى")}${r("W","جوكر: اختار اللون اللي يكمّل")}${r("W4","جوكر +4: اللي بعدك يسحب ٤ ويلعب دوره عادي")}</div>
   <p class="muted" style="font-size:.92rem">قبل ما تنزّل الكارت قبل الأخير دوس <b>«أونو!»</b>. لو نسيت، أي حد يقدر يمسكك وتسحب ٢. لو معاكش لعب اللعبة بتسحبلك كارت لوحدها، ولو برضو مينفعش بتسحبلك كارت كمان بس، وبعدها الدور بيعدّي. أول واحد يخلّص كروته يكسب.</p>`;
@@ -521,25 +795,47 @@ function lobbyHTML(){
     <div class="hero">
       <div class="fan" aria-hidden="true">${fan}</div>
       <h1>ترفيه <em>العيلة</em></h1>
-      <p class="muted">لعبة كروت ألوان أونلاين، من ٢ لحد ١٠ لاعيبة، كل واحد من موبايله.</p>
+      <p class="muted">كوتشينة ألوان ودومينو مع العيلة والصحاب، كل واحد من موبايله.</p>
     </div>
     ${netNotice()}
     <form class="panel" id="f-name" autocomplete="off">
+      ${gamePickHTML()}
       <div class="field"><label for="in-name">اسمك في اللعبة</label><input type="text" id="in-name" maxlength="14" placeholder="مثلاً: أحمد" value="${esc(myName)}"></div>
       ${avPicker()}
-      <button class="btn primary" type="submit">اعمل أوضة جديدة</button>
+      <button class="btn primary" type="submit">اعمل أوضة ${GAME_NAME[myGame]}</button>
       <div class="field"><label for="in-code">أو ادخل بكود أوضة صاحبك</label>
         <div class="row"><input type="text" id="in-code" class="code-input" maxlength="${CODE_LEN}" placeholder="ABCDE" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="btn" type="button" data-act="join">ادخل</button></div>
       </div>
     </form>
     ${lanHTML()}
-    <div class="panel"><h2>إزاي تتلعب</h2>${rulesHTML()}</div>
+    <div class="panel"><h2>إزاي تتلعب ${GAME_NAME[myGame]}</h2>${rulesHTML()}</div>
   </div>`;
 }
 // A player's face: their chosen emoji, 🤖 for bots, or the first letter of the name for older apps.
 const hasPic=p=>!p.bot&&Number.isInteger(p.pic)&&p.pic>=0&&p.pic<PIC_URL.length;
 function avOf(p){if(hasPic(p))return `<img class="pic" src="${PIC_URL[p.pic]}" alt="">`;return p.bot?"🤖":(p.av?esc(String(p.av).slice(0,8)):esc((p.name||"؟").trim().charAt(0)))}
 function avPicker(){return `<div class="field"><span class="lbl-av">اختار الأفتار بتاعك</span><div class="avpick" role="radiogroup" aria-label="الأفتار">${PIC_URL.map((u,i)=>`<button type="button" class="avopt" role="radio" aria-checked="${i===myPic}" aria-label="أفتار ${i+1}" data-act="av" data-id="${i}"><img src="${u}" alt=""></button>`).join("")}</div></div>`}
+// Domino room settings: the owner picks, everyone sees. With 4 players the owner can also split the teams.
+let teamPick=null;
+function dmSetupHTML(){
+  const st=dmSettings(room),owner=hostOf(room)===myId,four=room.players.length===4;
+  const chip=(key,val,label,dis)=>`<button type="button" class="chip" role="radio" aria-checked="${String(st[key])===String(val)}" ${owner&&!dis?`data-act="dmset" data-id="${key}:${val}"`:"disabled"}>${label}</button>`;
+  let teams="";
+  if(st.teams&&four){
+    const t=dmTeamOf(room);
+    const box=k=>`<div class="tbox team${k}"><b>الفريق ${TEAM_NAME[k]}</b>${room.players.filter(p=>t[p.id]===k).map(p=>`<button type="button" class="tmem ${teamPick===p.id?"picked":""}" ${owner?`data-act="tpick" data-id="${esc(p.id)}"`:"disabled"}><span class="li-av">${avOf(p)}</span>${p.id===myId?"إنت":esc(p.name)}</button>`).join("")}</div>`;
+    teams=`<div class="tboxes">${box(0)}${box(1)}</div>
+      ${owner?`<p class="muted small-note">دوس على لاعب وبعدين على لاعب في الفريق التاني عشان يتبدلوا. الشركا هيقعدوا قصاد بعض.</p><button type="button" class="btn small" data-act="tshuffle">🔀 وزّع عشوائي</button>`:`<p class="muted small-note">صاحب الأوضة هو اللي بيظبط الفرق.</p>`}`;
+  }
+  return `<div class="dm-setup">
+    <span class="lbl-av">الحساب</span>
+    <div class="chips" role="radiogroup" aria-label="الحساب">${chip("score","101","لحد 101")}${chip("score","150","لحد 150")}${chip("score","200","لحد 200")}${chip("score","open","نقط من غير نهاية")}${chip("score","rounds","جولات بس")}</div>
+    <span class="lbl-av">طريقة اللعب</span>
+    <div class="chips" role="radiogroup" aria-label="طريقة اللعب">${chip("teams",false,"كل واحد لوحده")}${chip("teams",true,"فريقين"+(four?"":" (محتاجين ٤)"),!four)}</div>
+    ${st.teams&&!four?`<p class="muted small-note">الفرق محتاجة ٤ لاعيبة بالظبط — هتلعبوا كل واحد لوحده لحد ما تبقوا ٤.</p>`:""}
+    ${teams}
+  </div>`;
+}
 function hostWait(){return `<p class="muted host-wait">مستنيين ${esc(nameOf(room,hostOf(room))||"صاحب الأوضة")} (صاحب الأوضة) يبدأ اللعب…</p>`}
 function waitingHTML(){
   const inRoom=room.players.some(p=>p.id===myId)||(room.waiting||[]).some(p=>p.id===myId);
@@ -558,34 +854,41 @@ function waitingHTML(){
       <div class="row" style="width:100%"><button class="btn small" data-act="share">شارك الكود</button><button class="btn small" data-act="copy">انسخ الكود</button></div>
     </div>`}
     <div class="panel">
-      <h2>اللاعيبة (${n}/${MAX_PLAYERS})</h2>
+      <span class="game-badge">${gameIcon(room.game)} ${GAME_NAME[room.game==="domino"?"domino":"uno"]}</span>
+      <h2>اللاعيبة (${n}/${maxPlayers(room)})</h2>
       <ul class="players-list">${room.players.map(p=>`<li><span><span class="li-av">${avOf(p)}</span> ${esc(p.name)}${p.id===myId?" (إنت)":""}</span>${p.bot?(inRoom?`<button class="btn small" data-act="rmbot" data-id="${esc(p.id)}" aria-label="شيل ${esc(p.name)}">شيل</button>`:'<span class="badge">بوت</span>'):p.id===hostOf(room)?'<span class="badge">صاحب الأوضة</span>':""}</li>`).join("")}</ul>
       ${inRoom?avPicker():""}
-      ${inRoom?`<button class="btn" data-act="addbot" ${n>=MAX_PLAYERS?"disabled":""}>🤖 ضيف بوت</button>`:""}
+      ${isDm(room)&&inRoom?dmSetupHTML():""}
+      ${inRoom?`<button class="btn" data-act="addbot" ${n>=maxPlayers(room)?"disabled":""}>🤖 ضيف بوت</button>`:""}
       ${inRoom?(hostOf(room)===myId?`<button class="btn primary" data-act="start" ${n<2?"disabled":""}>${n<2?"مستنيين لاعيبة كمان…":"يلا نبدأ ("+n+" لاعيبة)"}</button>`:hostWait())
         :`<div class="field"><label for="in-name">اسمك</label><input type="text" id="in-name" maxlength="14" value="${esc(myName)}"></div>${avPicker()}<button class="btn primary" data-act="joinroom">ادخل الأوضة</button>`}
     </div>
   </div>`;
 }
+// Seats sit on an ellipse around the table: you at the bottom, the others clockwise in playing order.
+function seatsHTML(s,turnIdx,vul){
+  const players=s.players;const unit=isDm(s)?"حجارة":"كروت";
+  const n=players.length;const base=Math.max(0,players.findIndex(p=>p.id===myId));
+  return players.map((p,i)=>{
+    const c=(s.hands[p.id]||[]).length;const k=(i-base+n)%n;
+    const ang=(90+k*360/n)*Math.PI/180;
+    const x=(50+43*Math.cos(ang)).toFixed(2),y=(50+42*Math.sin(ang)).toFixed(2);
+    const mine=p.id===myId;const turn=i===turnIdx&&s.status==="playing";
+    const initial=avOf(p);
+    return `<div class="seat ${turn?"turn":""} ${mine?"me":""}" style="left:${x}%;top:${y}%" role="listitem" aria-label="${esc(p.name)}، ${c} ${unit}${turn?"، عليه الدور":""}">
+      <div class="av ${hasPic(p)?"has-pic":p.bot||p.av?"emo":""}">${initial}<span class="cnt">${c}</span>${vul===p.id?'<span class="flag">١!</span>':""}</div>
+      <span class="nm">${mine?"إنت":esc(p.name)}${s.wins&&s.wins[p.id]?` <b class="star">★${s.wins[p.id]}</b>`:""}</span>
+    </div>`;}).join("");
+}
 function gameHTML(){
+  if(isDm(room))return dmGameHTML();
   const s=room;const players=s.players;const meIn=players.some(p=>p.id===myId);
   const gap=s.status==="playing"&&inHandoff();const turnIdx=gap?handoffFrom:s.turn;
   const cur=players[s.turn]||{};const myTurn=s.status==="playing"&&!gap&&cur.id===myId;
   const hand=meIn?(s.hands[myId]||[]).slice():[];
   const sorted=hand.slice().sort((x,y)=>sortKey(x)<sortKey(y)?-1:1);
   const vul=s.vulnerable;
-  // Seats sit on an ellipse around the table: you at the bottom, the others clockwise in playing order.
-  const n=players.length;const base=Math.max(0,players.findIndex(p=>p.id===myId));
-  const seats=players.map((p,i)=>{
-    const c=(s.hands[p.id]||[]).length;const k=(i-base+n)%n;
-    const ang=(90+k*360/n)*Math.PI/180;
-    const x=(50+43*Math.cos(ang)).toFixed(2),y=(50+42*Math.sin(ang)).toFixed(2);
-    const mine=p.id===myId;const turn=i===turnIdx&&s.status==="playing";
-    const initial=avOf(p);
-    return `<div class="seat ${turn?"turn":""} ${mine?"me":""}" style="left:${x}%;top:${y}%" role="listitem" aria-label="${esc(p.name)}، ${c} كروت${turn?"، عليه الدور":""}">
-      <div class="av ${hasPic(p)?"has-pic":p.bot||p.av?"emo":""}">${initial}<span class="cnt">${c}</span>${vul===p.id?'<span class="flag">١!</span>':""}</div>
-      <span class="nm">${mine?"إنت":esc(p.name)}${s.wins&&s.wins[p.id]?` <b class="star">★${s.wins[p.id]}</b>`:""}</span>
-    </div>`;}).join("");
+  const seats=seatsHTML(s,turnIdx,vul);
   const t=top(s);
   let acts="";
   if(meIn&&s.status==="playing"){
@@ -617,15 +920,114 @@ function gameHTML(){
     <div class="actions">${acts}</div>
     <div class="hand-wrap"><div class="hand ${myTurn?"myturn":""}" id="hand">${handHTML}</div>${meIn?`<div class="hand-count">${hand.length} كروت في إيدك</div>`:""}</div>`;
 }
+/* ---------- domino screens ---------- */
+// Pip spots on a 3x3 grid (cells 0-8). A six lies in two rows on a sideways tile, two columns on an upright one.
+const PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const halfHTML=(n,side)=>{const on=n===6&&side?[0,1,2,6,7,8]:PIPS[n];let h="";for(let i=0;i<9;i++)h+=on.includes(i)?'<i class="p"></i>':"<i></i>";return `<span class="half">${h}</span>`};
+function tileHTML(a,b,cls,attrs){const side=/\bh\b/.test(cls||"");return `<span class="tile ${cls||""}" ${attrs||""}>${halfHTML(a,side)}${halfHTML(b,side)}</span>`}
+// The chain runs across the table in rows (left to right, then back), doubles standing crosswise.
+// Tile size is the biggest that fits the space between the players' rows.
+function chainHTML(s){
+  const line=s.line||[];
+  if(!line.length)return `<p class="chain-empty">الترابيزة فاضية — ${esc(s.players[s.turn]?.name||"")} يبدأ</p>`;
+  const W=(window.innerWidth||800)-150,H=Math.max(90,(window.innerHeight||360)-200);
+  const layout=u=>{const rows=[[]];let w=0;line.forEach((t,i)=>{const tw=(t[0]===t[1]?u:2*u)+3;if(w+tw>W&&rows[rows.length-1].length){rows.push([]);w=0}rows[rows.length-1].push([t,i]);w+=tw});return rows};
+  let u=30,rows=layout(u);
+  while(u>11&&rows.length*(2*u+4)>H){u--;rows=layout(u)}
+  const last=line.length-1;
+  return `<div class="chain" style="--u:${u}px" dir="ltr" aria-label="الطرفين: ${line[0][0]} و ${line[last][1]}">${rows.map((r,k)=>`<div class="crow ${k%2?"rev":""}">${r.map(([t,i])=>{
+    const dbl=t[0]===t[1];const [x,y]=k%2?[t[1],t[0]]:t;
+    return tileHTML(x,y,(dbl?"v":"h")+(i===0||i===last?" end":""));}).join("")}</div>`).join("")}</div>`;
+}
+// One player's corner: avatar (with the turn timer ring), name plate in their team's color, score, tiles left.
+function dmPanelHTML(s,p,turn){
+  const st=dmSettings(s),tgt=dmTarget(s),mine=p.id===myId;
+  const team=teamsOn(s)?s.teamOf[p.id]:-1;
+  const c=(s.hands[p.id]||[]).length;
+  const pts=team>=0?(s.tpoints||[0,0])[team]:(s.points||{})[p.id]||0;
+  const wins=team>=0?(s.twins||[0,0])[team]:(s.wins||{})[p.id]||0;
+  const score=st.score==="rounds"?"★ "+wins:tgt?pts+"/"+tgt:pts+" نقطة";
+  const ring=turn?`<svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle class="rbg" cx="25" cy="25" r="23"/><circle id="tring" class="rfg" cx="25" cy="25" r="23" pathLength="100"/></svg><span class="tnum" id="tnum"></span>`:"";
+  return `<div class="pp ${turn?"turn":""} ${mine?"me":""} ${team>=0?"team"+team:""}" role="listitem" aria-label="${esc(p.name)}، ${c} حجارة${turn?"، عليه الدور":""}">
+    <div class="dav ${hasPic(p)?"has-pic":"emo"}">${avOf(p)}${ring}<span class="dcnt">${c}</span></div>
+    <div class="plate">${team>=0?`<span class="tl">الفريق ${TEAM_NAME[team]}</span>`:""}<span class="pn">${mine?"إنت":esc(p.name)}</span><span class="ps">${score}</span></div>
+  </div>`;
+}
+function dmGameHTML(){
+  const s=room;const players=s.players;const meIn=players.some(p=>p.id===myId);
+  const gap=s.status==="playing"&&inHandoff();const turnIdx=gap?handoffFrom:s.turn;
+  const cur=players[s.turn]||{};const myTurn=s.status==="playing"&&!gap&&cur.id===myId;
+  const hand=meIn?(s.hands[myId]||[]).slice().sort((x,y)=>pips(x)-pips(y)):[];
+  const canPlay=hand.some(t=>dmSides(t,s).length);
+  const status=s.status!=="playing"?"":gap?esc(s.msg||"…"):myTurn?(canPlay?"دورك! نزّل حجر":s.deck.length?"معاكش لعب… بنسحبلك من السوق":"معاكش لعب… هتعدّي"):"دور "+esc(cur.name);
+  // You sit at the bottom; the others go along the top in playing order (next player on the left).
+  const n=players.length;const base=Math.max(0,players.findIndex(p=>p.id===myId));
+  const order=[];for(let k=1;k<n;k++)order.push((base+k)%n);
+  const live=i=>i===turnIdx&&s.status==="playing";
+  const tops=order.map(i=>dmPanelHTML(s,players[i],live(i))).join("");
+  const handHTML=meIn?hand.map(t=>{const [a,b]=tileNums(t);const ok=myTurn&&dmSides(t,s).length>0;
+      return `<button type="button" class="tile-btn" data-tile="${t}" aria-label="${esc(tileName(t))}">${tileHTML(a,b,"v big"+(ok?" ok":myTurn?" dim":""))}</button>`}).join("")
+    :`<p class="muted" style="margin:auto">${(s.waiting||[]).some(p=>p.id===myId)?"إنت داخل الجولة الجاية — اتفرج دلوقتي":"إنت بتتفرج"}</p>`;
+  const market=players.length<4?`<div class="market-box" aria-label="السوق: ${s.deck.length}"><span class="mk-icon">${tileHTML(0,0,"v mini blank")}${tileHTML(0,0,"v mini blank")}</span><b>${s.deck.length}</b><small>السوق</small></div>`:"";
+  return `<div class="dmx">
+    <div class="dm-top" role="list">${tops}</div>
+    <div class="dm-mid">
+      ${market}
+      <div class="dm-status ${myTurn?"mine":""}" aria-live="polite">${status}</div>
+      ${chainHTML(s)}
+      <div class="dm-msg">${gap?"":esc(s.msg)}</div>
+    </div>
+    <div class="dm-bot">
+      <div class="dm-me" role="list">${dmPanelHTML(s,players[base],live(base))}</div>
+      <div class="hand tiles ${myTurn?"myturn":""}" id="hand">${handHTML}</div>
+      <div class="dm-side">
+        <div class="dm-corner"><button class="btn small" data-act="sound" aria-pressed="${soundOn}" aria-label="${soundOn?"اقفل الصوت":"شغّل الصوت"}">${soundOn?"🔔":"🔕"}</button><button class="btn small" data-act="leave">خروج</button></div>
+        <span class="code-pill">${esc(s.code)}</span>${online?"":'<b class="offline">مفيش اتصال</b>'}
+        <span class="dm-pips">${meIn?handPips(hand)+" نقطة في إيدك":""}</span>
+      </div>
+    </div>
+  </div>`;
+}
+// The tile fits both ends: ask which one.
+function sideSheetHTML(){
+  if(!pendingTile||!room||!isDm(room))return "";
+  const e=dmEnds(room);const [a,b]=tileNums(pendingTile);
+  return `<div class="sheet-bg" data-act="cancelside"><div class="sheet" role="dialog" aria-label="تحطها فين">
+    <h2>تحط ${tileHTML(a,b,"h mini")} فين؟</h2>
+    <div class="row" style="width:100%"><button class="btn primary" data-side="L">عند الـ ${e[0]} (أول السلسلة)</button><button class="btn primary" data-side="R">عند الـ ${e[1]} (آخر السلسلة)</button></div>
+    <button class="btn small" data-act="cancelside">رجوع</button>
+  </div></div>`;
+}
+function dmScoresHTML(){
+  if(!isDm(room))return "";
+  const st=dmSettings(room),tgt=dmTarget(room),rounds=st.score==="rounds";
+  const head=`<thead><tr><th>${teamsOn(room)?"الفريق":"اللاعب"}</th><th>فاضل معاه</th><th>${rounds?"جولات":tgt?"النقط من "+tgt:"مجموع النقط"}</th></tr></thead>`;
+  if(teamsOn(room)){
+    return `<table class="scores">${head}<tbody>${[0,1].map(k=>{const mem=room.players.filter(p=>room.teamOf[p.id]===k);
+      return `<tr class="team${k} ${room.winner&&room.teamOf[room.winner]===k?"win":""}"><td><b>${TEAM_NAME[k]}</b><br><small>${mem.map(p=>p.id===myId?"إنت":esc(p.name)).join(" و ")}</small></td><td>${teamPips(room,k)}</td><td><b>${rounds?(room.twins||[0,0])[k]:(room.tpoints||[0,0])[k]}</b></td></tr>`}).join("")}</tbody></table>`;
+  }
+  const rows=room.players.map(p=>({p,left:handPips(room.hands[p.id]),tot:rounds?(room.wins||{})[p.id]||0:(room.points||{})[p.id]||0})).sort((x,y)=>y.tot-x.tot);
+  return `<table class="scores">${head}<tbody>${rows.map(r=>`<tr class="${r.p.id===room.winner?"win":""}"><td><span class="li-av">${avOf(r.p)}</span> ${r.p.id===myId?"إنت":esc(r.p.name)}</td><td>${r.left}</td><td><b>${r.tot}</b></td></tr>`).join("")}</tbody></table>`;
+}
+function overTitle(){
+  const w=room.winner;
+  if(isDm(room)){
+    if(room.matchOver){const mw=room.matchWinner||"";return "🏆 "+(mw[0]==="t"&&teamsOn(room)?"الفريق "+TEAM_NAME[+mw[1]]+(room.teamOf[myId]===+mw[1]?" (فريقك)":"")+" كسب الماتش":mw===myId?"إنت كسبت الماتش!":esc(nameOf(room,mw))+" كسب الماتش")}
+    if(!w)return "تعادل!";
+    if(teamsOn(room)){const k=room.teamOf[w];return "الفريق "+TEAM_NAME[k]+" كسب"+(room.teamOf[myId]===k?" 🎉":"")}
+  }
+  return w===myId?"إنت كسبت!":esc(w?nameOf(room,w):"حد")+" كسب";
+}
 function overHTML(){
   if(!room||room.status!=="over")return "";
   const w=room.winner;const meIn=room.players.some(p=>p.id===myId)||(room.waiting||[]).some(p=>p.id===myId);
   const n=room.players.length+(room.waiting||[]).length;
   return `<div class="over"><div class="panel">
-    <div class="big">${w===myId?"إنت كسبت!":esc(w?nameOf(room,w):"حد")+" كسب"}</div>
+    <div class="big">${overTitle()}</div>
     <p class="muted">${esc(room.msg)}</p>
-    ${meIn?(hostOf(room)===myId?`<button class="btn primary" data-act="start" ${n<2?"disabled":""}>${n<2?"محتاجين لاعب كمان":"جولة جديدة"}</button>`:hostWait()):""}
-    ${meIn?`<div class="row" style="width:100%"><button class="btn small" data-act="addbot" ${n>=MAX_PLAYERS?"disabled":""}>🤖 ضيف بوت</button>${room.players.some(p=>p.bot)?`<button class="btn small" data-act="rmbot" data-id="${esc(room.players.filter(p=>p.bot).slice(-1)[0].id)}">شيل بوت</button>`:""}</div>`:""}
+    ${dmScoresHTML()}
+    ${meIn?(hostOf(room)===myId?`<button class="btn primary" data-act="start" ${n<2?"disabled":""}>${n<2?"محتاجين لاعب كمان":isDm(room)&&room.matchOver?"ماتش جديد":"جولة جديدة"}</button>`:hostWait()):""}
+    ${meIn?`<div class="row" style="width:100%"><button class="btn small" data-act="addbot" ${n>=maxPlayers(room)?"disabled":""}>🤖 ضيف بوت</button>${room.players.some(p=>p.bot)?`<button class="btn small" data-act="rmbot" data-id="${esc(room.players.filter(p=>p.bot).slice(-1)[0].id)}">شيل بوت</button>`:""}</div>`:""}
     <button class="btn small" data-act="leave">خروج من الأوضة</button>
   </div></div>`;
 }
@@ -674,13 +1076,14 @@ async function checkUpdate(){
 let autoTimer=null,autoRev=-1;
 function needsAutoDraw(){
   if(!room||room.status!=="playing"||!online||inHandoff())return false;
+  if(isDm(room))return room.players[room.turn]?.id===myId&&!dmCanPlay(room,myId);
   if(room.players[room.turn]?.id!==myId||room.drew||(room.draws||0)>=2)return false;
   return !(room.hands[myId]||[]).some(c=>canPlay(c,room));
 }
 function maybeAutoDraw(){
   if(autoTimer||!needsAutoDraw()||autoRev===room.rev)return;
   const rev=room.rev;
-  autoTimer=setTimeout(()=>{autoTimer=null;if(room&&room.rev===rev&&needsAutoDraw()){autoRev=rev;mutate(s=>ops.draw(s,myId))}},1400);
+  autoTimer=setTimeout(()=>{autoTimer=null;if(room&&room.rev===rev&&needsAutoDraw()){autoRev=rev;mutate(s=>isDm(s)?(s.deck.length?dmOps.draw(s,myId):dmOps.pass(s,myId)):ops.draw(s,myId))}},1400);
 }
 /* ---------- bots ----------
    A bot has no phone of its own. The first human in the seat list plays for it after a short pause;
@@ -690,7 +1093,17 @@ function botColor(hand){
   const n={a:0,b:0,c:0,d:0};for(const c of hand)if(!isWild(c))n[colorOf(c)]++;
   return Object.keys(n).sort((x,y)=>n[y]-n[x])[0];
 }
+// Domino bot: get rid of doubles and heavy tiles first.
+function dmBotMove(s,bot){
+  const h=s.hands[bot]||[];
+  const fit=h.filter(t=>dmSides(t,s).length);
+  if(!fit.length)return s.deck.length?dmOps.draw(s,bot):dmOps.pass(s,bot);
+  const score=t=>{const [a,b]=tileNums(t);return (a===b?20:0)+a+b};
+  const t=fit.sort((x,y)=>score(y)-score(x))[0];const sides=dmSides(t,s);
+  return dmOps.play(s,bot,t,sides[Math.floor(Math.random()*sides.length)]);
+}
 function botMove(s,bot){
+  if(isDm(s))return dmBotMove(s,bot);
   const hand=s.hands[bot]||[];
   if(s.drew){
     const c=s.drawn;
@@ -765,17 +1178,26 @@ function tickTimer(){
     $("tbar").style.width=Math.max(0,Math.min(100,left/TURN_SECS*100))+"%";
     t.classList.toggle("low",secs<=10);
   }
+  const ring=$("tring");
+  if(ring){
+    const secs=Math.max(0,Math.min(TURN_SECS,Math.ceil(left)));
+    ring.style.strokeDashoffset=String(100-Math.max(0,Math.min(100,left/TURN_SECS*100)));
+    ring.parentNode.classList.toggle("low",secs<=10);
+    const num=$("tnum");if(num)num.textContent=secs;
+  }
   const cur=room.players[room.turn]?.id;
   const meIn=room.players.some(p=>p.id===myId);
   if(timeoutFor===seenTurn||!meIn||!online)return;
   if((cur===myId&&left<=0)||(cur!==myId&&left<=-GRACE_SECS)){
     const tid=room.tid||0;
-    if(cur===myId&&pendingWild){pendingWild=null}
+    if(cur===myId){pendingWild=null;pendingTile=null}
     const key=seenTurn;  // mutate() moves seenTurn on to the next turn, so remember this one first
     if(mutate(s=>ops.timeout(s,myId,tid)))timeoutFor=key;
   }
 }
-let lastKey="",lastHTML="";
+let lastKey="",lastHTML="",landscape=false;
+// After the phone turns, lay the table out again for the new size.
+window.addEventListener("resize",()=>{lastHTML="";render()});
 function render(){
   const scr=$("screen");const hand=$("hand");const sl=hand?hand.scrollLeft:0;
   const ae=document.activeElement;const focusId=ae&&ae.id;const val=ae&&ae.tagName==="INPUT"?ae.value:null;
@@ -794,12 +1216,15 @@ function render(){
     lastKey=mode;lastHTML=html;
   }
   scr.classList.toggle("scroll",mode!=="game");
+  const dmView=mode==="game"&&isDm(room);
+  document.body.classList.toggle("dm-mode",dmView);
+  if(dmView!==landscape){landscape=dmView;try{native&&native.setOrientation&&native.setOrientation(dmView?"landscape":"portrait")}catch(e){}}
   if(native&&native.lanDiscover&&(mode==="lobby")!==lanLooking){lanLooking=mode==="lobby";if(!lanLooking)lanRooms=[];try{native.lanDiscover(lanLooking)}catch(e){}}
   if(focusId&&$(focusId)&&$(focusId)!==ae){const el=$(focusId);if(val!=null)el.value=val;el.focus()}
   const h2=$("hand");if(h2)h2.scrollLeft=sl;
   maybeAutoDraw();
   tickTimer();
-  $("layer").innerHTML=overHTML()+updateHTML()+(pendingWild?`<div class="sheet-bg" data-act="cancelwild"><div class="sheet" role="dialog" aria-label="اختار لون"><h2>اختار اللون اللي يكمّل</h2><div class="swatches">${"abcd".split("").map(c=>`<button class="swatch" style="--c:${COLOR_VAR[c]}" data-color="${c}">${COLOR_NAME[c]}</button>`).join("")}</div><button class="btn small" data-act="cancelwild">إلغاء</button></div></div>`:"");
+  $("layer").innerHTML=overHTML()+updateHTML()+sideSheetHTML()+(pendingWild?`<div class="sheet-bg" data-act="cancelwild"><div class="sheet" role="dialog" aria-label="اختار لون"><h2>اختار اللون اللي يكمّل</h2><div class="swatches">${"abcd".split("").map(c=>`<button class="swatch" style="--c:${COLOR_VAR[c]}" data-color="${c}">${COLOR_NAME[c]}</button>`).join("")}</div><button class="btn small" data-act="cancelwild">إلغاء</button></div></div>`:"");
 }
 
 function readName(){const el=$("in-name");const v=(el?el.value:myName).trim().slice(0,14);if(!v){toast("اكتب اسمك الأول");el&&el.focus();return null}myName=v;store.set("shella.name",v);return v}
@@ -808,11 +1233,25 @@ document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="f-na
 document.addEventListener("click",e=>{
   const sw=e.target.closest("[data-color]");
   if(sw){const c=pendingWild;pendingWild=null;render();if(c){const said=saidOne;saidOne=false;mutate(s=>ops.play(s,myId,c,sw.dataset.color,said))}return}
+  const sd=e.target.closest("[data-side]");
+  if(sd){const t=pendingTile;pendingTile=null;render();if(t)mutate(s=>dmOps.play(s,myId,t,sd.dataset.side));return}
+  const tl=e.target.closest("[data-tile]");
+  if(tl){onTile(tl.dataset.tile,tl);return}
   const cd=e.target.closest("[data-card]");
   if(cd){onCard(cd.dataset.card,cd);return}
   const b=e.target.closest("[data-act]");
-  if(b&&!b.disabled){if((b.dataset.act==="cancelwild"||b.dataset.act==="later")&&e.target!==b&&!e.target.matches("button"))return;act(b.dataset.act,b.dataset.id)}
+  if(b&&!b.disabled){if((b.dataset.act==="cancelwild"||b.dataset.act==="cancelside"||b.dataset.act==="later")&&e.target!==b&&!e.target.matches("button"))return;act(b.dataset.act,b.dataset.id)}
 });
+function onTile(t,el){
+  if(!room||room.status!=="playing"||!isDm(room))return;
+  const myTurn=room.players[room.turn]?.id===myId&&!inHandoff();
+  const no=m=>{toast(m);el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")};
+  if(!myTurn)return no("استنى دورك");
+  const sides=dmSides(t,room);
+  if(!sides.length){const e=dmEnds(room);return no("الحجر ده مينفعش — لازم عليه "+e[0]+" أو "+e[1])}
+  if(sides.length>1){pendingTile=t;render();return}
+  mutate(s=>dmOps.play(s,myId,t,sides[0]));
+}
 function onCard(c,el){
   if(!room||room.status!=="playing")return;
   const myTurn=room.players[room.turn]?.id===myId&&!inHandoff();
@@ -851,6 +1290,15 @@ function act(a,id){
   if(a==="sayone"){mutate(s=>ops.sayOne(s,myId));return}
   if(a==="catch"){mutate(s=>ops.catchOne(s,myId));return}
   if(a==="cancelwild"){pendingWild=null;render();return}
+  if(a==="cancelside"){pendingTile=null;render();return}
+  if(a==="dmset"){const [k,v]=String(id).split(":");mutate(s=>dmOps.setting(s,myId,k,k==="teams"?v==="true":v));return}
+  if(a==="tpick"){
+    if(!teamPick||teamPick===id){teamPick=teamPick===id?null:id;render();return}
+    const t=dmTeamOf(room);
+    if(t[teamPick]===t[id]){teamPick=id;render();return}
+    const x=teamPick;teamPick=null;if(!mutate(s=>dmOps.swapTeams(s,myId,x,id)))render();return}
+  if(a==="tshuffle"){teamPick=null;mutate(s=>dmOps.shuffleTeams(s,myId));return}
+  if(a==="game"){if(id!=="uno"&&id!=="domino")return;myGame=id;store.set("shella.game",id);render();return}
   if(a==="update"){if(!update)return;
     if(native&&native.installUpdate){updateHidden=false;update.state="dl";update.pct=0;render();native.installUpdate(update.url);return}
     const u=update.url;update=null;render();if(native&&native.openUrl)native.openUrl(u);return}
@@ -859,7 +1307,7 @@ function act(a,id){
 }
 setInterval(()=>{tickTimer();botTick()},500);
 // Android back button: close the color picker first.
-window.shellaBack=function(){if(update){update=null;render();return true}if(pendingWild){pendingWild=null;render();return true}return false};
+window.shellaBack=function(){if(update){update=null;render();return true}if(pendingWild){pendingWild=null;render();return true}if(pendingTile){pendingTile=null;render();return true}return false};
 
 function boot(){
   myId=store.get("shella.pid");

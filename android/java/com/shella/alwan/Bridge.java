@@ -45,6 +45,19 @@ final class Bridge {
         return ip == null ? "" : ip;
     }
 
+    /** The domino table is played sideways; everything else stays upright. */
+    @JavascriptInterface
+    public void setOrientation(final String mode) {
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                activity.setRequestedOrientation("landscape".equals(mode)
+                        ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                        : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+            }
+        });
+    }
+
     /** Downloads the new APK inside the app and opens the installer (see Updater). */
     @JavascriptInterface
     public void installUpdate(String url) {
