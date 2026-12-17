@@ -198,6 +198,9 @@ body.dm-mode .app{max-width:none;padding:6px max(10px,env(safe-area-inset-right,
 .tboxes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tbox{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;border:2px solid}
 .tbox.team0{border-color:#e46a8c;background:rgba(228,106,140,.12)}.tbox.team1{border-color:#5f93dc;background:rgba(95,147,220,.12)}
+.tname{width:100%;min-width:0;font:inherit;font-weight:800;color:inherit;background:rgba(0,0,0,.25);border:1.5px dashed rgba(255,255,255,.35);border-radius:8px;padding:4px 8px}
+.tname:focus{outline:none;border-style:solid;border-color:var(--gold-solid)}
+.tbox.team0 .tname{color:#ffb0c4}.tbox.team1 .tname{color:#b4d2ff}
 .tmem{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:10px;border:1.5px solid transparent;background:rgba(0,0,0,.25);color:var(--ink);font-family:var(--font);font-size:.9rem;font-weight:700;cursor:pointer;text-align:start}
 .tmem.picked{border-color:var(--gold-solid);box-shadow:0 0 0 3px rgba(226,193,90,.35)}
 .tmem:disabled{opacity:1;cursor:default}
@@ -549,6 +552,8 @@ const DM_SCORES=["101","150","200","open","rounds"];
 const dmSettings=s=>Object.assign({score:"101",teams:false},s.settings||{});
 const dmTarget=s=>{const v=dmSettings(s).score;return /^\d+$/.test(v)?+v:0};
 const TEAM_NAME=["الأحمر","الأزرق"];
+// A team's name: the one the owner typed in the lobby, else "الفريق الأحمر" / "الفريق الأزرق". Plain text; escape it for HTML.
+const teamLabel=(s,k)=>((s&&s.teamNames&&s.teamNames[k])||"الفريق "+TEAM_NAME[k]);
 // The team of each player (0 or 1). Falls back to 1st+3rd vs 2nd+4th when the saved split no longer fits the room.
 function dmTeamOf(s){
   const ids=s.players.map(p=>p.id);const t=s.teamOf||{};
@@ -565,7 +570,7 @@ function dmEndRound(s,winner,why){
   let pts=0,who="",total=0;
   if(winner){
     if(teamsOn(s)){
-      const k=s.teamOf[winner];pts=teamPips(s,1-k);who="الفريق "+TEAM_NAME[k];
+      const k=s.teamOf[winner];pts=teamPips(s,1-k);who=teamLabel(s,k);
       s.twins[k]++;if(mode!=="rounds")s.tpoints[k]+=pts;total=s.tpoints[k];
     }else{
       pts=s.players.filter(p=>p.id!==winner).reduce((n,p)=>n+handPips(s.hands[p.id]),0);who=nameOf(s,winner);
@@ -609,7 +614,7 @@ const dmOps={
     }
     s.turn=Math.max(0,start);s.tid=(s.tid||0)+1;
     s.drew=false;s.drawn=null;s.draws=0;s.vulnerable=null;s.winner=null;s.status="playing";
-    s.msg="الجولة "+s.round+" بدأت — "+(s.openStart?"الفريق "+TEAM_NAME[s.teamOf[s.openStart[0]]]+" يبدأ (أي حد فيهم)":s.players[s.turn].name+" يبدأ");return s;
+    s.msg="الجولة "+s.round+" بدأت — "+(s.openStart?teamLabel(s,s.teamOf[s.openStart[0]])+" يبدأ (أي حد فيهم)":s.players[s.turn].name+" يبدأ");return s;
   },
   play(s,pid,t,side){
     if(s&&s.status==="playing"&&dmMayLead(s,pid))s.turn=s.players.findIndex(p=>p.id===pid);
@@ -647,7 +652,7 @@ const dmOps={
       if(teamsOn(s)){
         const a=teamPips(s,0),b=teamPips(s,1);
         const w=a===b?null:s.players.find(p=>s.teamOf[p.id]===(a<b?0:1)).id;
-        return dmEndRound(s,w,w?"اللعب اتقفل، وأقل نقط مع الفريق "+TEAM_NAME[s.teamOf[w]]:"اللعب اتقفل والنقط متعادلة");
+        return dmEndRound(s,w,w?"اللعب اتقفل، وأقل نقط مع "+teamLabel(s,s.teamOf[w]):"اللعب اتقفل والنقط متعادلة");
       }
       const sums=s.players.map(p=>({id:p.id,n:handPips(s.hands[p.id])})).sort((x,y)=>x.n-y.n);
       const w=sums.length>1&&sums[0].n===sums[1].n?null:sums[0].id;
@@ -662,6 +667,11 @@ const dmOps={
     else if(key==="teams"){const on=val===true||val==="1";if(on&&s.players.length!==4)return null;if(st.teams===on)return null;st.teams=on;s.teamOf=dmTeamOf(s);dmResetScores(s)}
     else return null;
     s.settings=st;return s;
+  },
+  teamName(s,pid,k,name){
+    if(!s||!isDm(s)||s.status==="playing"||hostOf(s)!==pid||(k!==0&&k!==1))return null;
+    const v=String(name||"").replace(/\s+/g," ").trim().slice(0,16);
+    const n=(s.teamNames||["",""]).slice();if((n[k]||"")===v)return null;n[k]=v;s.teamNames=n;return s;
   },
   swapTeams(s,pid,a,b){
     if(!s||!isDm(s)||s.status==="playing"||hostOf(s)!==pid||s.players.length!==4)return null;
@@ -913,9 +923,9 @@ function dmSetupHTML(){
   let teams="";
   if(st.teams&&four){
     const t=dmTeamOf(room);
-    const box=k=>`<div class="tbox team${k}"><b>الفريق ${TEAM_NAME[k]}</b>${room.players.filter(p=>t[p.id]===k).map(p=>`<button type="button" class="tmem ${teamPick===p.id?"picked":""}" ${owner?`data-act="tpick" data-id="${esc(p.id)}"`:"disabled"}><span class="li-av">${avOf(p)}</span>${p.id===myId?"إنت":esc(p.name)}</button>`).join("")}</div>`;
+    const box=k=>`<div class="tbox team${k}">${owner?`<input class="tname" id="tn${k}" data-team="${k}" maxlength="16" value="${esc((room.teamNames||[])[k]||"")}" placeholder="الفريق ${TEAM_NAME[k]}" aria-label="اسم الفريق ${TEAM_NAME[k]}" enterkeyhint="done">`:`<b>${esc(teamLabel(room,k))}</b>`}${room.players.filter(p=>t[p.id]===k).map(p=>`<button type="button" class="tmem ${teamPick===p.id?"picked":""}" ${owner?`data-act="tpick" data-id="${esc(p.id)}"`:"disabled"}><span class="li-av">${avOf(p)}</span>${p.id===myId?"إنت":esc(p.name)}</button>`).join("")}</div>`;
     teams=`<div class="tboxes">${box(0)}${box(1)}</div>
-      ${owner?`<p class="muted small-note">دوس على لاعب وبعدين على لاعب في الفريق التاني عشان يتبدلوا. الشركا هيقعدوا قصاد بعض.</p><button type="button" class="btn small" data-act="tshuffle">🔀 وزّع عشوائي</button>`:`<p class="muted small-note">صاحب الأوضة هو اللي بيظبط الفرق.</p>`}`;
+      ${owner?`<p class="muted small-note">اكتب اسم لكل فريق، ودوس على لاعب وبعدين على لاعب في الفريق التاني عشان يتبدلوا. الشركا هيقعدوا قصاد بعض.</p><button type="button" class="btn small" data-act="tshuffle">🔀 وزّع عشوائي</button>`:`<p class="muted small-note">صاحب الأوضة هو اللي بيظبط الفرق.</p>`}`;
   }
   return `<div class="dm-setup">
     <span class="lbl-av">الحساب</span>
@@ -1069,7 +1079,7 @@ function dmPanelHTML(s,p,turn){
   const ring=turn?`<svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle class="rbg" cx="25" cy="25" r="23"/><circle id="tring" class="rfg" cx="25" cy="25" r="23" pathLength="100"/></svg><span class="tnum" id="tnum"></span>`:"";
   return `<div class="pp ${turn?"turn":""} ${mine?"me":""} ${team>=0?"team"+team:""}" role="listitem" aria-label="${esc(p.name)}، ${c} حجارة${turn?"، عليه الدور":""}">
     <div class="dav ${hasPic(p)?"has-pic":"emo"}">${avOf(p)}${ring}<span class="dcnt">${c}</span></div>
-    <div class="plate">${team>=0?`<span class="tl">الفريق ${TEAM_NAME[team]}</span>`:""}<span class="pn">${mine?"إنت":esc(p.name)}</span><span class="ps">${score}</span></div>
+    <div class="plate">${team>=0?`<span class="tl">${esc(teamLabel(s,team))}</span>`:""}<span class="pn">${mine?"إنت":esc(p.name)}</span><span class="ps">${score}</span></div>
   </div>`;
 }
 function dmGameHTML(){
@@ -1079,7 +1089,7 @@ function dmGameHTML(){
   const lead=s.status==="playing"&&dmMayLead(s,cur.id)?s.openStart:null;
   const hand=meIn?(s.hands[myId]||[]).slice().sort((x,y)=>pips(x)-pips(y)):[];
   const canPlay=hand.some(t=>dmSides(t,s).length);
-  const status=s.status!=="playing"?"":gap?esc(s.msg||"…"):myTurn?(pendingTile?"دوس على الطرف اللي عايز تنزّل فيه":lead?"إنت أو شريكك تبدأ — نزّل أي حجر":canPlay?"دورك! نزّل حجر":s.deck.length?"معاكش لعب… بنسحبلك من السوق":"معاكش لعب… هتعدّي"):lead?"الفريق "+TEAM_NAME[s.teamOf[lead[0]]]+" يبدأ — "+lead.map(id=>esc(nameOf(s,id))).join(" أو "):"دور "+esc(cur.name);
+  const status=s.status!=="playing"?"":gap?esc(s.msg||"…"):myTurn?(pendingTile?"دوس على الطرف اللي عايز تنزّل فيه":lead?"إنت أو شريكك تبدأ — نزّل أي حجر":canPlay?"دورك! نزّل حجر":s.deck.length?"معاكش لعب… بنسحبلك من السوق":"معاكش لعب… هتعدّي"):lead?esc(teamLabel(s,s.teamOf[lead[0]]))+" يبدأ — "+lead.map(id=>esc(nameOf(s,id))).join(" أو "):"دور "+esc(cur.name);
   // You sit at the bottom; the others go along the top in playing order (next player on the left).
   const n=players.length;const base=Math.max(0,players.findIndex(p=>p.id===myId));
   const order=[];for(let k=1;k<n;k++)order.push((base+k)%n);
@@ -1114,7 +1124,7 @@ function dmScoresHTML(){
   const head=`<thead><tr><th>${teamsOn(room)?"الفريق":"اللاعب"}</th><th>فاضل معاه</th><th>${rounds?"جولات":tgt?"النقط من "+tgt:"مجموع النقط"}</th></tr></thead>`;
   if(teamsOn(room)){
     return `<table class="scores">${head}<tbody>${[0,1].map(k=>{const mem=room.players.filter(p=>room.teamOf[p.id]===k);
-      return `<tr class="team${k} ${room.winner&&room.teamOf[room.winner]===k?"win":""}"><td><b>${TEAM_NAME[k]}</b><br><small>${mem.map(p=>p.id===myId?"إنت":esc(p.name)).join(" و ")}</small></td><td>${teamPips(room,k)}</td><td><b>${rounds?(room.twins||[0,0])[k]:(room.tpoints||[0,0])[k]}</b></td></tr>`}).join("")}</tbody></table>`;
+      return `<tr class="team${k} ${room.winner&&room.teamOf[room.winner]===k?"win":""}"><td><b>${esc(teamLabel(room,k))}</b><br><small>${mem.map(p=>p.id===myId?"إنت":esc(p.name)).join(" و ")}</small></td><td>${teamPips(room,k)}</td><td><b>${rounds?(room.twins||[0,0])[k]:(room.tpoints||[0,0])[k]}</b></td></tr>`}).join("")}</tbody></table>`;
   }
   const rows=room.players.map(p=>({p,left:handPips(room.hands[p.id]),tot:rounds?(room.wins||{})[p.id]||0:(room.points||{})[p.id]||0})).sort((x,y)=>y.tot-x.tot);
   return `<table class="scores">${head}<tbody>${rows.map(r=>`<tr class="${r.p.id===room.winner?"win":""}"><td><span class="li-av">${avOf(r.p)}</span> ${r.p.id===myId?"إنت":esc(r.p.name)}</td><td>${r.left}</td><td><b>${r.tot}</b></td></tr>`).join("")}</tbody></table>`;
@@ -1122,9 +1132,9 @@ function dmScoresHTML(){
 function overTitle(){
   const w=room.winner;
   if(isDm(room)){
-    if(room.matchOver){const mw=room.matchWinner||"";return "🏆 "+(mw[0]==="t"&&teamsOn(room)?"الفريق "+TEAM_NAME[+mw[1]]+(room.teamOf[myId]===+mw[1]?" (فريقك)":"")+" كسب الماتش":mw===myId?"إنت كسبت الماتش!":esc(nameOf(room,mw))+" كسب الماتش")}
+    if(room.matchOver){const mw=room.matchWinner||"";return "🏆 "+(mw[0]==="t"&&teamsOn(room)?esc(teamLabel(room,+mw[1]))+(room.teamOf[myId]===+mw[1]?" (فريقك)":"")+" كسب الماتش":mw===myId?"إنت كسبت الماتش!":esc(nameOf(room,mw))+" كسب الماتش")}
     if(!w)return "تعادل!";
-    if(teamsOn(room)){const k=room.teamOf[w];return "الفريق "+TEAM_NAME[k]+" كسب"+(room.teamOf[myId]===k?" 🎉":"")}
+    if(teamsOn(room)){const k=room.teamOf[w];return esc(teamLabel(room,k))+" كسب"+(room.teamOf[myId]===k?" 🎉":"")}
   }
   return w===myId?"إنت كسبت!":esc(w?nameOf(room,w):"حد")+" كسب";
 }
@@ -1175,7 +1185,7 @@ function dmOverHTML(){
   if(T){
     for(const k of [0,1]){const mem=s.players.filter(p=>s.teamOf[p.id]===k).map(p=>p.id===myId?"إنت":esc(p.name)).join(" و ");
       const tot=mode==="rounds"?(s.twins||[0,0])[k]:(s.tpoints||[0,0])[k];
-      tally+=box("t"+k,"الفريق "+TEAM_NAME[k],mem,tot,wk===k,"team"+k)}
+      tally+=box("t"+k,esc(teamLabel(s,k)),mem,tot,wk===k,"team"+k)}
   }else{
     for(const p of s.players){const tot=mode==="rounds"?(s.wins||{})[p.id]||0:(s.points||{})[p.id]||0;
       tally+=box(p.id,p.id===myId?"إنت":esc(p.name),"",tot,p.id===w,"")}
@@ -1407,6 +1417,11 @@ function render(){
 
 function readName(){const el=$("in-name");const v=(el?el.value:myName).trim().slice(0,14);if(!v){toast("اكتب اسمك الأول");el&&el.focus();return null}myName=v;store.set("shella.name",v);return v}
 
+document.addEventListener("change",e=>{
+  const el=e.target;if(!el.classList||!el.classList.contains("tname")||!room)return;
+  const k=+el.dataset.team,v=el.value;mutate(s=>dmOps.teamName(s,myId,k,v));
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("tname")){e.preventDefault();e.target.blur()}});
 document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="f-name"){if(readName())createRoom()}});
 document.addEventListener("click",e=>{
   const sw=e.target.closest("[data-color]");
