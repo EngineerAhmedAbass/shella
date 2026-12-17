@@ -5,7 +5,85 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ترفيه العيلة</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@500;700;800&display=swap">
-<style>[hidden]{display:none!important}</style>
+<style>[hidden]{display:none!important}/* dominoes: wooden table with green baize */
+.tile .half{padding:11%;gap:3%}
+.tile{position:relative}
+.tile::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--u,20px)*.17);height:calc(var(--u,20px)*.17);border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff3b8,#c9962a 55%,#7a5510);box-shadow:0 0 1px rgba(0,0,0,.6)}
+.tile.mini::after,.tile.blank::after{display:none}
+.tile{background:linear-gradient(165deg,#fffef8 0%,#f3ead2 55%,#e1d2ab 100%);border:1px solid #9c8650;box-shadow:0 3px 0 #b49a62,0 5px 8px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+.tile .half i.p{background:radial-gradient(circle at 35% 30%,#3a3a3a,#000)}
+body.dm-mode{background:radial-gradient(130% 90% at 50% 0%,#3b2414,#1c0f07 70%) fixed!important}
+.dm-mid{margin:14px 14px 6px;padding:18px 30px;min-width:0;border-radius:34px;background:
+ radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.10),transparent 60%),
+ repeating-radial-gradient(circle at 30% 40%,rgba(0,0,0,.035) 0 1px,transparent 1px 3px),
+ radial-gradient(120% 120% at 50% 50%,#23874f,#14633a 60%,#0b4527);
+ box-shadow:0 0 0 7px #8a5427,0 0 0 9px #c08a4a,0 0 0 13px #5a3214,0 10px 30px rgba(0,0,0,.6),inset 0 0 50px rgba(0,0,0,.55)}
+.market-box{left:12px}
+.plate{border:1.5px solid #d9b45a;background:#1a120a}
+.plate .pn{background:linear-gradient(#3a2a18,#21160b)!important;color:#ffe7a6!important;text-shadow:none!important;font-family:var(--display)}
+.pp.team0 .plate{border-color:#ff7a9a;box-shadow:0 0 10px rgba(255,90,130,.45)}.pp.team1 .plate{border-color:#6fb1ff;box-shadow:0 0 10px rgba(80,150,255,.45)}
+.pp.team0 .tl{background:#c33d61;color:#fff}.pp.team1 .tl{background:#2f69c2;color:#fff}
+.plate .ps{background:#120c06;color:#ffd66b}
+.dav{border:3px solid #d9b45a!important;box-shadow:0 0 0 2px #3a250f,0 4px 10px rgba(0,0,0,.6)}
+.dcnt{background:linear-gradient(#fff6d8,#e2c98a)}
+.dm-status{background:linear-gradient(#3a2a18,#21160b);border:1px solid #d9b45a;color:#ffe7a6}
+.dm-status.mine{background:linear-gradient(#ffe48a,#d9a930);color:#3a2400;border-color:#fff3c0}
+/* the snake */
+.chain.snake{display:block;position:relative;max-width:none;max-height:none;overflow:visible;flex:none}
+.snake .tile{position:absolute;transform:scale(.965);box-shadow:0 2px 0 #b49a62,0 4px 6px rgba(0,0,0,.45)}
+.snake .tile.target{cursor:pointer;z-index:2;box-shadow:0 0 0 3px #ffd54a,0 0 16px rgba(255,213,74,.9);animation:tpulse 1s ease-in-out infinite alternate}
+.ghost{position:absolute;border:2.5px dashed #ffe27a;border-radius:calc(var(--u)*.22);background:rgba(255,226,122,.18);cursor:pointer;z-index:2;animation:tpulse 1s ease-in-out infinite alternate}
+.ghost.h{width:calc(var(--u)*2);height:var(--u)}.ghost.v{width:var(--u);height:calc(var(--u)*2)}
+.ghost::before,.snake .tile.target::before{content:"";position:absolute;inset:-12px}
+@keyframes tpulse{from{filter:brightness(1)}to{filter:brightness(1.25)}}
+.dmx .hand .tile.sel{transform:translateY(-12px);box-shadow:0 0 0 3px #ffd54a,0 10px 18px rgba(0,0,0,.5)}
+/* round end */
+.dmover{background:rgba(10,6,2,.72);backdrop-filter:blur(3px);padding:8px}
+.dmo-card{width:min(780px,98vw);max-height:96vh;display:flex;flex-direction:column;gap:6px;padding:10px 14px;border-radius:20px;color:#fff;
+ background:linear-gradient(160deg,#2c1d10,#170e06);border:2px solid #d9b45a;box-shadow:0 0 0 4px #4a2e14,0 20px 50px rgba(0,0,0,.7);animation:dmoIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes dmoIn{from{transform:scale(.85) translateY(20px);opacity:0}}
+.dmo-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dmo-head .big{font-size:1.45rem;margin:0}
+.dmo-why{color:#e9d9b0;font-size:.85rem}.dmo-why b{color:#ffd66b}
+.dmo-body{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;min-height:0;overflow:auto}
+.dmo-rows{display:flex;flex-direction:column;gap:5px}
+.ro-row{display:grid;grid-template-columns:34px minmax(52px,auto) 1fr auto;align-items:center;gap:8px;padding:4px 8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);animation:roIn .4s ease-out both;animation-delay:calc(var(--k)*.12s)}
+@keyframes roIn{from{transform:translateX(30px);opacity:0}}
+.ro-row.team0{border-inline-start:4px solid #ff7a9a}.ro-row.team1{border-inline-start:4px solid #6fb1ff}
+.ro-row.win{background:linear-gradient(90deg,rgba(255,214,107,.18),rgba(255,214,107,.04));border-color:rgba(255,214,107,.5)}
+.ro-av{width:34px;height:34px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0a3a2d;font-size:1.2rem}
+.ro-av img.pic{width:100%;height:100%}
+.ro-name{font-weight:800;font-size:.92rem;white-space:nowrap}
+.ro-tiles{display:flex;flex-wrap:wrap;gap:3px;direction:ltr;justify-content:flex-end}
+.ro-tiles .tile.mini{--u:13px;animation:tileFlip .35s ease-out both;animation-delay:calc(var(--k)*.12s + .3s + var(--j)*.05s)}
+@keyframes tileFlip{from{transform:rotateY(90deg);opacity:0}}
+.ro-done{color:#9ff0b4;font-size:.82rem}
+.ro-pips{min-width:38px;text-align:center;font-weight:800;font-size:1.05rem;color:#cbb98f;font-variant-numeric:tabular-nums}
+.ro-pips.gives{color:#ffd66b;animation:gives .6s ease-out both;animation-delay:calc(var(--k)*.12s + .6s)}
+@keyframes gives{0%{transform:scale(1)}50%{transform:scale(1.35);text-shadow:0 0 12px #ffd66b}100%{transform:scale(1)}}
+.dmo-tally{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.tally{position:relative;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.3);border:1.5px solid rgba(255,255,255,.12)}
+.dmo-tally:not(.teams) .tally{padding:4px 10px;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
+.dmo-tally:not(.teams) .t-bar{flex-basis:100%}
+.tally.team0{border-color:#ff7a9a}.tally.team1{border-color:#6fb1ff}
+.tally.won{background:linear-gradient(135deg,rgba(255,214,107,.22),rgba(0,0,0,.3));box-shadow:0 0 18px rgba(255,214,107,.35)}
+.t-name{font-weight:800;font-family:var(--display)}.tally.team0 .t-name{color:#ff9ab3}.tally.team1 .t-name{color:#9cc8ff}
+.t-sub{font-size:.75rem;color:#d8c9a5}
+.t-num{font-family:var(--display);font-size:1.7rem;font-weight:800;line-height:1.1;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.dmo-tally:not(.teams) .t-num{font-size:1.2rem;margin-inline-start:auto}
+.t-num small{font-size:.55em;color:#cbb98f}
+.tally.won .t-num{color:#ffd66b}
+.t-plus{position:absolute;top:8px;left:10px;direction:ltr;background:linear-gradient(#ffe48a,#d9a930);color:#3a2400;font-weight:900;border-radius:999px;padding:1px 10px;box-shadow:0 3px 8px rgba(0,0,0,.5);animation:plus .5s cubic-bezier(.2,.9,.3,1.5) .9s both}
+@keyframes plus{from{transform:scale(0) translateY(10px);opacity:0}}
+.t-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;direction:ltr}
+.t-bar i{display:block;height:100%;width:var(--to);border-radius:99px;background:linear-gradient(90deg,#d9a930,#ffe48a);animation:barGrow 1.1s cubic-bezier(.2,.8,.2,1) 1.15s both}
+.tally.team0 .t-bar i{background:linear-gradient(90deg,#c33d61,#ff9ab3)}.tally.team1 .t-bar i{background:linear-gradient(90deg,#2f69c2,#9cc8ff)}
+@keyframes barGrow{from{width:var(--from)}to{width:var(--to)}}
+.dmo-foot{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.dmo-foot .btn.primary{min-width:180px}
+.dmo-foot .host-wait{margin:0;font-size:.85rem}
+.dmover.calm *,.dmover.calm{animation:none!important}
+</style>
 <style>
 /* Layout: one-screen phone app around a card table: seats on top, table in the middle, your hand pinned to the bottom.
    Look: "فاخر" — emerald casino felt, gold frames, ivory cards with jewel-colored panels. Single dark look by choice. */
@@ -923,21 +1001,50 @@ function gameHTML(){
 /* ---------- domino screens ---------- */
 // Pip spots on a 3x3 grid (cells 0-8). A six lies in two rows on a sideways tile, two columns on an upright one.
 const PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const halfHTML=(n,side)=>{const on=n===6&&side?[0,1,2,6,7,8]:PIPS[n];let h="";for(let i=0;i<9;i++)h+=on.includes(i)?'<i class="p"></i>':"<i></i>";return `<span class="half">${h}</span>`};
+const halfHTML=(n,side)=>{const on=n===6&&side?[0,1,2,6,7,8]:PIPS[n];let h="";for(let i=0;i<9;i++)h+=on.includes(i)?'<i class="p"></i>':"<i></i>";return `<span class="half n${n}">${h}</span>`};
 function tileHTML(a,b,cls,attrs){const side=/\bh\b/.test(cls||"");return `<span class="tile ${cls||""}" ${attrs||""}>${halfHTML(a,side)}${halfHTML(b,side)}</span>`}
-// The chain runs across the table in rows (left to right, then back), doubles standing crosswise.
-// Tile size is the biggest that fits the space between the players' rows.
+// The chain is a snake: tiles touch end to end, doubles stand crosswise, and at the table's edge
+// the chain turns a corner (one tile stands up) and comes back along the next row.
+// Positions are in tile units: a lying tile is 2x1, a standing one 1x2.
+function snakeLayout(line,Wu){
+  const it=[];let dir=1,y=0,e=0,after=false;
+  line.forEach((t,i)=>{
+    const [a,b]=t,dbl=a===b,fl=dir>0?[a,b]:[b,a];
+    if(i===0){it.push(dbl?{i,x:0,y:-1,o:"v",a,b}:{i,x:0,y:-.5,o:"h",a,b});e=dbl?1:2;return}
+    if(after){it.push({i,x:dir>0?e:e-2,y:y-.5,o:"h",a:fl[0],b:fl[1]});e+=2*dir;after=false;return}
+    const fits=dbl||(dir>0?e+2<=Wu-2:e-2>=2);
+    if(fits){const w=dbl?1:2,x=dir>0?e:e-w;it.push(dbl?{i,x,y:y-1,o:"v",a,b}:{i,x,y:y-.5,o:"h",a:fl[0],b:fl[1]});e+=w*dir;return}
+    if(dir>0){it.push({i,x:e,y:y-.5,o:"v",a,b});e+=1}else{it.push({i,x:e-1,y:y-.5,o:"v",a,b});e-=1}
+    y+=2;dir=-dir;after=true;
+  });
+  return it;
+}
 function chainHTML(s){
   const line=s.line||[];
   if(!line.length)return `<p class="chain-empty">الترابيزة فاضية — ${esc(s.players[s.turn]?.name||"")} يبدأ</p>`;
-  const W=(window.innerWidth||800)-150,H=Math.max(90,(window.innerHeight||360)-200);
-  const layout=u=>{const rows=[[]];let w=0;line.forEach((t,i)=>{const tw=(t[0]===t[1]?u:2*u)+3;if(w+tw>W&&rows[rows.length-1].length){rows.push([]);w=0}rows[rows.length-1].push([t,i]);w+=tw});return rows};
-  let u=30,rows=layout(u);
-  while(u>11&&rows.length*(2*u+4)>H){u--;rows=layout(u)}
+  const myTurn=s.status==="playing"&&s.players[s.turn]?.id===myId&&!inHandoff();
+  const sel=myTurn&&pendingTile?dmSides(pendingTile,s):[];
+  const [pa,pb]=pendingTile?tileNums(pendingTile):[0,0];
+  const [eL,eR]=dmEnds(s);
+  // where the chosen tile would land on the right end (continue the snake) and on the left end
+  const seq=sel.includes("R")?line.concat([pa===eR?[pa,pb]:[pb,pa]]):line;
+  const W=(window.innerWidth||800)-(s.players.length<4?200:120),H=Math.max(80,(window.innerHeight||360)-215);
+  let u=34,items;
+  for(;u>=11;u--){
+    items=snakeLayout(seq,Math.floor(W/u));
+    if(sel.includes("L"))items.push(pa===pb?{i:-1,x:-1,y:-1,o:"v"}:{i:-1,x:-2,y:-.5,o:"h"});
+    const xs=items.map(t=>[t.x,t.x+(t.o==="h"?2:1)]).flat(),ys=items.map(t=>[t.y,t.y+(t.o==="h"?1:2)]).flat();
+    items.minx=Math.min(...xs);items.miny=Math.min(...ys);items.w=Math.max(...xs)-items.minx;items.h=Math.max(...ys)-items.miny;
+    if(items.w*u<=W&&items.h*u<=H)break;
+  }
   const last=line.length-1;
-  return `<div class="chain" style="--u:${u}px" dir="ltr" aria-label="الطرفين: ${line[0][0]} و ${line[last][1]}">${rows.map((r,k)=>`<div class="crow ${k%2?"rev":""}">${r.map(([t,i])=>{
-    const dbl=t[0]===t[1];const [x,y]=k%2?[t[1],t[0]]:t;
-    return tileHTML(x,y,(dbl?"v":"h")+(i===0||i===last?" end":""));}).join("")}</div>`).join("")}</div>`;
+  const pos=t=>`style="left:${(t.x-items.minx)*u}px;top:${(t.y-items.miny)*u}px"`;
+  const html=items.map(t=>{
+    if(t.i<0||t.i>last)return `<span class="ghost ${t.o}" data-side="${t.i<0?"L":"R"}" role="button" aria-label="نزّله ${t.i<0?"عند الـ "+eL:"عند الـ "+eR}" ${pos(t)}></span>`;
+    const side=last>0?(t.i===0&&sel.includes("L")?"L":t.i===last&&sel.includes("R")?"R":""):"";
+    return tileHTML(t.a,t.b,t.o+(side?" target":""),pos(t)+(side?` data-side="${side}"`:""));
+  }).join("");
+  return `<div class="chain snake" style="--u:${u}px;width:${items.w*u}px;height:${items.h*u}px" dir="ltr" aria-label="الطرفين: ${eL} و ${eR}">${html}</div>`;
 }
 // One player's corner: avatar (with the turn timer ring), name plate in their team's color, score, tiles left.
 function dmPanelHTML(s,p,turn){
@@ -959,14 +1066,14 @@ function dmGameHTML(){
   const cur=players[s.turn]||{};const myTurn=s.status==="playing"&&!gap&&cur.id===myId;
   const hand=meIn?(s.hands[myId]||[]).slice().sort((x,y)=>pips(x)-pips(y)):[];
   const canPlay=hand.some(t=>dmSides(t,s).length);
-  const status=s.status!=="playing"?"":gap?esc(s.msg||"…"):myTurn?(canPlay?"دورك! نزّل حجر":s.deck.length?"معاكش لعب… بنسحبلك من السوق":"معاكش لعب… هتعدّي"):"دور "+esc(cur.name);
+  const status=s.status!=="playing"?"":gap?esc(s.msg||"…"):myTurn?(pendingTile?"دوس على الطرف اللي عايز تنزّل فيه":canPlay?"دورك! نزّل حجر":s.deck.length?"معاكش لعب… بنسحبلك من السوق":"معاكش لعب… هتعدّي"):"دور "+esc(cur.name);
   // You sit at the bottom; the others go along the top in playing order (next player on the left).
   const n=players.length;const base=Math.max(0,players.findIndex(p=>p.id===myId));
   const order=[];for(let k=1;k<n;k++)order.push((base+k)%n);
   const live=i=>i===turnIdx&&s.status==="playing";
   const tops=order.map(i=>dmPanelHTML(s,players[i],live(i))).join("");
-  const handHTML=meIn?hand.map(t=>{const [a,b]=tileNums(t);const ok=myTurn&&dmSides(t,s).length>0;
-      return `<button type="button" class="tile-btn" data-tile="${t}" aria-label="${esc(tileName(t))}">${tileHTML(a,b,"v big"+(ok?" ok":myTurn?" dim":""))}</button>`}).join("")
+  const handHTML=meIn?hand.map(t=>{const [a,b]=tileNums(t);const ok=myTurn&&dmSides(t,s).length>0;const sel=ok&&pendingTile===t;
+      return `<button type="button" class="tile-btn" data-tile="${t}" aria-pressed="${sel}" aria-label="${esc(tileName(t))}">${tileHTML(a,b,"v big"+(ok?" ok":myTurn?" dim":"")+(sel?" sel":""))}</button>`}).join("")
     :`<p class="muted" style="margin:auto">${(s.waiting||[]).some(p=>p.id===myId)?"إنت داخل الجولة الجاية — اتفرج دلوقتي":"إنت بتتفرج"}</p>`;
   const market=players.length<4?`<div class="market-box" aria-label="السوق: ${s.deck.length}"><span class="mk-icon">${tileHTML(0,0,"v mini blank")}${tileHTML(0,0,"v mini blank")}</span><b>${s.deck.length}</b><small>السوق</small></div>`:"";
   return `<div class="dmx">
@@ -987,16 +1094,6 @@ function dmGameHTML(){
       </div>
     </div>
   </div>`;
-}
-// The tile fits both ends: ask which one.
-function sideSheetHTML(){
-  if(!pendingTile||!room||!isDm(room))return "";
-  const e=dmEnds(room);const [a,b]=tileNums(pendingTile);
-  return `<div class="sheet-bg" data-act="cancelside"><div class="sheet" role="dialog" aria-label="تحطها فين">
-    <h2>تحط ${tileHTML(a,b,"h mini")} فين؟</h2>
-    <div class="row" style="width:100%"><button class="btn primary" data-side="L">عند الـ ${e[0]} (أول السلسلة)</button><button class="btn primary" data-side="R">عند الـ ${e[1]} (آخر السلسلة)</button></div>
-    <button class="btn small" data-act="cancelside">رجوع</button>
-  </div></div>`;
 }
 function dmScoresHTML(){
   if(!isDm(room))return "";
@@ -1020,6 +1117,7 @@ function overTitle(){
 }
 function overHTML(){
   if(!room||room.status!=="over")return "";
+  if(isDm(room))return dmOverHTML();
   const w=room.winner;const meIn=room.players.some(p=>p.id===myId)||(room.waiting||[]).some(p=>p.id===myId);
   const n=room.players.length+(room.waiting||[]).length;
   return `<div class="over"><div class="panel">
@@ -1030,6 +1128,70 @@ function overHTML(){
     ${meIn?`<div class="row" style="width:100%"><button class="btn small" data-act="addbot" ${n>=maxPlayers(room)?"disabled":""}>🤖 ضيف بوت</button>${room.players.some(p=>p.bot)?`<button class="btn small" data-act="rmbot" data-id="${esc(room.players.filter(p=>p.bot).slice(-1)[0].id)}">شيل بوت</button>`:""}</div>`:""}
     <button class="btn small" data-act="leave">خروج من الأوضة</button>
   </div></div>`;
+}
+// Dominoes round end: everyone's leftover tiles face up, then the points slide over to the winner.
+let overShown={key:"",t:0};const countDone={};
+function dmOverHTML(){
+  const s=room,st=dmSettings(s),tgt=dmTarget(s),mode=st.score,T=teamsOn(s),w=s.winner,pts=s.roundPts||0;
+  const key=s.code+":"+s.round;if(overShown.key!==key)overShown={key,t:Date.now()};
+  const calm=Date.now()-overShown.t>3000;  // already played the show: don't replay it on a re-render
+  const wk=T&&w?s.teamOf[w]:-1;
+  const meIn=s.players.some(p=>p.id===myId)||(s.waiting||[]).some(p=>p.id===myId);
+  const n=s.players.length+(s.waiting||[]).length;
+  const rows=s.players.map((p,k)=>{
+    const h=s.hands[p.id]||[],pp=handPips(h),team=T?s.teamOf[p.id]:-1;
+    const gives=!!w&&(T?team!==wk:p.id!==w);
+    const tiles=h.map((t,j)=>{const [a,b]=tileNums(t);return tileHTML(a,b,"v mini",`style="--j:${j}"`)}).join("");
+    return `<div class="ro-row ${team>=0?"team"+team:""} ${p.id===w?"win":""}" style="--k:${k}">
+      <span class="ro-av">${avOf(p)}</span>
+      <span class="ro-name">${p.id===myId?"إنت":esc(p.name)}${p.id===w?" 👑":""}</span>
+      <span class="ro-tiles">${h.length?tiles:'<b class="ro-done">خلّص حجارته ✓</b>'}</span>
+      <span class="ro-pips ${gives&&mode!=="rounds"?"gives":""}">${h.length?pp:"—"}</span>
+    </div>`}).join("");
+  const box=(id,name,sub,total,won,cls)=>{
+    const val=mode==="rounds"?total:total;const from=won?(mode==="rounds"?total-1:total-pts):total;
+    const ck=key+":"+id;const shown=countDone[ck]||calm?val:from;
+    const pct=v=>tgt?Math.min(100,v/tgt*100):0;
+    return `<div class="tally ${cls||""} ${won?"won":""}">
+      <span class="t-name">${name}</span>${sub?`<span class="t-sub">${sub}</span>`:""}
+      <span class="t-num">${mode==="rounds"?"★ ":""}<b class="cnt" data-key="${ck}" data-from="${from}" data-to="${val}">${shown}</b>${tgt?`<small>/${tgt}</small>`:""}</span>
+      ${won&&pts&&mode!=="rounds"?`<span class="t-plus">+${pts}</span>`:won&&mode==="rounds"?`<span class="t-plus">+1</span>`:""}
+      ${tgt?`<span class="t-bar"><i style="--from:${pct(from)}%;--to:${pct(val)}%"></i></span>`:""}
+    </div>`};
+  let tally="";
+  if(T){
+    for(const k of [0,1]){const mem=s.players.filter(p=>s.teamOf[p.id]===k).map(p=>p.id===myId?"إنت":esc(p.name)).join(" و ");
+      const tot=mode==="rounds"?(s.twins||[0,0])[k]:(s.tpoints||[0,0])[k];
+      tally+=box("t"+k,"الفريق "+TEAM_NAME[k],mem,tot,wk===k,"team"+k)}
+  }else{
+    for(const p of s.players){const tot=mode==="rounds"?(s.wins||{})[p.id]||0:(s.points||{})[p.id]||0;
+      tally+=box(p.id,p.id===myId?"إنت":esc(p.name),"",tot,p.id===w,"")}
+  }
+  const why=String(s.msg||"").split(" — ")[0];
+  return `<div class="over dmover ${calm?"calm":""}"><div class="dmo-card" role="dialog" aria-label="نتيجة الجولة">
+    <div class="dmo-head"><div class="big">${overTitle()}</div><span class="dmo-why">${esc(why)}${w&&mode!=="rounds"?` · <b>${pts}</b> نقطة`:""}</span></div>
+    <div class="dmo-body">
+      <div class="dmo-rows">${rows}</div>
+      <div class="dmo-tally ${T?"teams":""}">${tally}</div>
+    </div>
+    <div class="dmo-foot">
+      ${meIn?(hostOf(s)===myId?`<button class="btn primary" data-act="start" ${n<2?"disabled":""}>${n<2?"محتاجين لاعب كمان":s.matchOver?"ماتش جديد":"الجولة الجاية"}</button>`:hostWait()):""}
+      ${meIn?`<button class="btn small" data-act="addbot" ${n>=maxPlayers(s)?"disabled":""}>🤖 ضيف بوت</button>${s.players.some(p=>p.bot)?`<button class="btn small" data-act="rmbot" data-id="${esc(s.players.filter(p=>p.bot).slice(-1)[0].id)}">شيل بوت</button>`:""}`:""}
+      <button class="btn small" data-act="leave">خروج</button>
+    </div>
+  </div></div>`;
+}
+// Count the winner's total up from the old score to the new one.
+function runCounts(){
+  document.querySelectorAll(".cnt[data-key]").forEach(el=>{
+    const k=el.dataset.key,from=+el.dataset.from,to=+el.dataset.to;
+    if(countDone[k]||from===to){countDone[k]=1;return}
+    countDone[k]=1;const t0=performance.now()+1150,dur=1100;
+    const step=now=>{const q=Math.max(0,Math.min(1,(now-t0)/dur)),e=1-Math.pow(1-q,3);
+      const cur=document.querySelector('.cnt[data-key="'+k+'"]');if(cur)cur.textContent=Math.round(from+(to-from)*e);
+      if(q<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  });
 }
 function updateHTML(){
   if(!update)return "";
@@ -1149,7 +1311,8 @@ function botTick(){
 
 // Turn timer: each phone counts 40 seconds from the moment it saw the turn start (no shared clock needed).
 // The player whose turn it is passes on time-out; if their phone is gone, anyone else does it a few seconds later.
-const TURN_SECS=40,GRACE_SECS=6;
+const TURN_SECS=40,DM_TURN_SECS=15,GRACE_SECS=6;
+const turnSecs=()=>room&&isDm(room)?DM_TURN_SECS:TURN_SECS;
 // Handoff pause: when the turn moves, the player who just played stays highlighted for a moment so everyone
 // sees what happened; then the next player's turn (and their 40 seconds) begins.
 const TURN_GAP=1200;
@@ -1160,7 +1323,7 @@ function noteTurn(){
   const key=(room.round||0)+":"+(room.tid||0);
   if(key!==seenTurn){
     const fresh=seenTurn===null||!seenTurn.startsWith((room.round||0)+":");
-    seenTurn=key;
+    seenTurn=key;pendingTile=null;
     if(!fresh&&shownTurn>=0){handoffFrom=shownTurn;handoffUntil=Date.now()+TURN_GAP;setTimeout(render,TURN_GAP+30)}
     seenAt=Math.max(Date.now(),handoffUntil);
   }
@@ -1170,19 +1333,19 @@ function noteTurn(){
 function buzzTurn(){const w=handoffUntil-Date.now();if(w>0)setTimeout(()=>{if(room&&room.status==="playing"&&room.players[room.turn]?.id===myId)buzz()},w);else buzz()}
 function tickTimer(){
   if(!room||room.status!=="playing"||!seenTurn)return;
-  const left=TURN_SECS-(Date.now()-seenAt)/1000;
+  const TS=turnSecs();const left=TS-(Date.now()-seenAt)/1000;
   const t=$("timer");
   if(t){
-    const secs=Math.max(0,Math.min(TURN_SECS,Math.ceil(left)));
+    const secs=Math.max(0,Math.min(TS,Math.ceil(left)));
     $("tsec").textContent=secs+" ث";
-    $("tbar").style.width=Math.max(0,Math.min(100,left/TURN_SECS*100))+"%";
+    $("tbar").style.width=Math.max(0,Math.min(100,left/TS*100))+"%";
     t.classList.toggle("low",secs<=10);
   }
   const ring=$("tring");
   if(ring){
-    const secs=Math.max(0,Math.min(TURN_SECS,Math.ceil(left)));
-    ring.style.strokeDashoffset=String(100-Math.max(0,Math.min(100,left/TURN_SECS*100)));
-    ring.parentNode.classList.toggle("low",secs<=10);
+    const secs=Math.max(0,Math.min(TS,Math.ceil(left)));
+    ring.style.strokeDashoffset=String(100-Math.max(0,Math.min(100,left/TS*100)));
+    ring.parentNode.classList.toggle("low",secs<=5);
     const num=$("tnum");if(num)num.textContent=secs;
   }
   const cur=room.players[room.turn]?.id;
@@ -1195,7 +1358,7 @@ function tickTimer(){
     if(mutate(s=>ops.timeout(s,myId,tid)))timeoutFor=key;
   }
 }
-let lastKey="",lastHTML="",landscape=false;
+let lastKey="",lastHTML="",landscape=false,lastLayer="";
 // After the phone turns, lay the table out again for the new size.
 window.addEventListener("resize",()=>{lastHTML="";render()});
 function render(){
@@ -1224,7 +1387,9 @@ function render(){
   const h2=$("hand");if(h2)h2.scrollLeft=sl;
   maybeAutoDraw();
   tickTimer();
-  $("layer").innerHTML=overHTML()+updateHTML()+sideSheetHTML()+(pendingWild?`<div class="sheet-bg" data-act="cancelwild"><div class="sheet" role="dialog" aria-label="اختار لون"><h2>اختار اللون اللي يكمّل</h2><div class="swatches">${"abcd".split("").map(c=>`<button class="swatch" style="--c:${COLOR_VAR[c]}" data-color="${c}">${COLOR_NAME[c]}</button>`).join("")}</div><button class="btn small" data-act="cancelwild">إلغاء</button></div></div>`:"");
+  const lh=overHTML()+updateHTML()+(pendingWild?`<div class="sheet-bg" data-act="cancelwild"><div class="sheet" role="dialog" aria-label="اختار لون"><h2>اختار اللون اللي يكمّل</h2><div class="swatches">${"abcd".split("").map(c=>`<button class="swatch" style="--c:${COLOR_VAR[c]}" data-color="${c}">${COLOR_NAME[c]}</button>`).join("")}</div><button class="btn small" data-act="cancelwild">إلغاء</button></div></div>`:"");
+  if(lh!==lastLayer){lastLayer=lh;$("layer").innerHTML=lh}
+  runCounts();
 }
 
 function readName(){const el=$("in-name");const v=(el?el.value:myName).trim().slice(0,14);if(!v){toast("اكتب اسمك الأول");el&&el.focus();return null}myName=v;store.set("shella.name",v);return v}
@@ -1249,7 +1414,7 @@ function onTile(t,el){
   if(!myTurn)return no("استنى دورك");
   const sides=dmSides(t,room);
   if(!sides.length){const e=dmEnds(room);return no("الحجر ده مينفعش — لازم عليه "+e[0]+" أو "+e[1])}
-  if(sides.length>1){pendingTile=t;render();return}
+  if(sides.length>1){pendingTile=pendingTile===t?null:t;render();return}
   mutate(s=>dmOps.play(s,myId,t,sides[0]));
 }
 function onCard(c,el){
