@@ -116,7 +116,10 @@ input::placeholder{color:rgba(245,233,200,.4)}
 .tile.mini{--u:13px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .tile.big{--u:clamp(28px,8.6vw,38px)}
 .tile.end{box-shadow:0 0 0 2px var(--gold-solid),0 0 10px rgba(226,193,90,.7)}
-.tile-btn{background:none;border:0;padding:0;margin:0;cursor:pointer;flex:none;border-radius:8px}
+.tile-btn{background:none;border:0;padding:0;margin:0;cursor:pointer;flex:none;border-radius:8px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tile-btn.dragging{transition:transform .18s ease}
+.tile-btn.dragging.lift{transition:none;position:relative;z-index:5}
+.tile-btn.lift .tile{transform-origin:50% 100%;transform:translateY(-9px) scale(1.05)!important;box-shadow:0 14px 26px rgba(0,0,0,.6),0 0 0 2px var(--gold-solid)!important}
 .hand.tiles{gap:8px;align-items:flex-end}
 .hand.tiles .tile.ok{transform:translateY(-8px);box-shadow:0 0 0 2px var(--gold-solid),0 8px 16px rgba(0,0,0,.5),0 0 14px rgba(226,193,90,.6)}
 .hand.tiles .tile.dim{opacity:.5}
@@ -479,6 +482,15 @@ let roomCode=null,room=null,roomLoaded=false,loadTimer=null,joinIntent=false;
 // Wi-Fi rooms: lan is set while in one ({host,port,ip,owner}); the room travels through the owner's phone instead of the internet.
 let lan=null,ws=null,lanOut=null,mqttUp=false,lanRooms=[],lanLooking=false;
 let saidOne=false,pendingWild=null,update=null,pendingTile=null;
+// Your own domino hand order (this phone only). Reset to low-to-high on each new round.
+let dmOrder={key:"",ids:[]},dmDrag=null,dmSkipClick=false;
+function dmHandOrder(s,tiles){
+  const key=s.code+":"+(s.round||0);
+  if(dmOrder.key!==key)dmOrder={key,ids:tiles.slice().sort((x,y)=>pips(x)-pips(y))};
+  const have=new Set(tiles),kept=dmOrder.ids.filter(t=>have.has(t));
+  dmOrder.ids=kept.concat(tiles.filter(t=>!kept.includes(t)));  // new tiles from the market go last
+  return dmOrder.ids.slice();
+}
 // Which game a new room plays: "uno" (the color cards) or "domino".
 let myGame=store.get("shella.game")==="domino"?"domino":"uno";
 const RELEASE_API="https://api.github.com/repos/EngineerAhmedAbass/shella/releases/tags/latest";
@@ -1210,7 +1222,7 @@ function dmGameHTML(){
   const gap=s.status==="playing"&&inHandoff();const turnIdx=gap?handoffFrom:s.turn;
   const cur=players[s.turn]||{};const myTurn=!gap&&dmIsMyTurn(s);
   const lead=s.status==="playing"&&dmMayLead(s,cur.id)?s.openStart:null;
-  const hand=meIn?(s.hands[myId]||[]).slice().sort((x,y)=>pips(x)-pips(y)):[];
+  const hand=meIn?dmHandOrder(s,s.hands[myId]||[]):[];
   const canPlay=hand.some(t=>dmSides(t,s).length);
   const status=s.status!=="playing"?"":gap?esc(s.msg||"…"):myTurn?(pendingTile?"دوس على الطرف اللي عايز تنزّل فيه":lead?"إنت أو شريكك تبدأ — نزّل أي حجر":canPlay?"دورك! نزّل حجر":s.deck.length?"معاكش لعب… بنسحبلك من السوق":"معاكش لعب… هتعدّي"):lead?esc(teamLabel(s,s.teamOf[lead[0]]))+" يبدأ — "+lead.map(id=>esc(nameOf(s,id))).join(" أو "):"دور "+esc(cur.name);
   // You sit at the bottom; the others go along the top in playing order (next player on the left).
@@ -1515,7 +1527,7 @@ function render(){
   else if(!room){mode="load";html=`<div class="hero"><h1>ترفيه <em>العيلة</em></h1><p class="muted">${lan&&!online?"بنحاول نوصل لصاحب الأوضة على الواي فاي…":!online?"بنحاول نتصل بالسيرفر… اتأكد إن النت شغال":roomLoaded?"مفيش أوضة بالكود "+esc(roomCode):"بندخل الأوضة "+esc(roomCode)+"…"}</p><button class="btn" data-act="leave">ارجع</button></div>`}
   else if(room.status==="lobby"){mode="wait";html=waitingHTML()}
   else{mode="game";html=gameHTML()}
-  if(mode+html!==lastKey+lastHTML){
+  if(mode+html!==lastKey+lastHTML&&!dmDrag){
     // Keep whatever someone is typing in the lobby form.
     const nameVal=$("in-name")?$("in-name").value:null,codeVal=$("in-code")?$("in-code").value:null,ipVal=$("in-ip")?$("in-ip").value:null;
     scr.innerHTML=html;
@@ -1552,12 +1564,56 @@ document.addEventListener("click",e=>{
   const sd=e.target.closest("[data-side]");
   if(sd){const t=pendingTile;pendingTile=null;render();if(t)mutate(s=>dmOps.play(s,myId,t,sd.dataset.side));return}
   const tl=e.target.closest("[data-tile]");
+  if(tl&&dmSkipClick){dmSkipClick=false;return}
   if(tl){onTile(tl.dataset.tile,tl);return}
   const cd=e.target.closest("[data-card]");
   if(cd){onCard(cd.dataset.card,cd);return}
   const b=e.target.closest("[data-act]");
   if(b&&!b.disabled){if((b.dataset.act==="cancelwild"||b.dataset.act==="avclose"||b.dataset.act==="cancelside"||b.dataset.act==="later")&&e.target!==b&&!e.target.matches("button"))return;act(b.dataset.act,b.dataset.id)}
 });
+// Long-press a tile in your hand, then drag it left or right to reorder.
+const DM_HOLD=350;
+document.addEventListener("pointerdown",e=>{
+  if(!dmDrag)dmSkipClick=false;
+  const b=e.target.closest(".dmx #hand .tile-btn");if(!b||dmDrag||(e.pointerType==="mouse"&&e.button!==0))return;
+  const press={b,id:e.pointerId,x:e.clientX,y:e.clientY,timer:0};
+  press.timer=setTimeout(()=>{if(dmPress===press)dmStartDrag(press)},DM_HOLD);
+  dmPress=press;
+});
+let dmPress=null;
+function dmStartDrag(p){
+  dmPress=null;
+  const btns=[...$("hand").querySelectorAll(".tile-btn")],i=btns.indexOf(p.b);if(i<0)return;
+  const cx=btns.map(x=>{const r=x.getBoundingClientRect();return r.left+r.width/2});
+  dmDrag={id:p.id,btns,cx,i,j:i,x0:p.x,tile:p.b.dataset.tile};
+  btns.forEach(x=>x.classList.add("dragging"));p.b.classList.add("lift");
+  try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+}
+document.addEventListener("pointermove",e=>{
+  if(dmPress&&e.pointerId===dmPress.id&&Math.hypot(e.clientX-dmPress.x,e.clientY-dmPress.y)>10){clearTimeout(dmPress.timer);dmPress=null}
+  const d=dmDrag;if(!d||e.pointerId!==d.id)return;
+  e.preventDefault();
+  const dx=e.clientX-d.x0,c=d.cx[d.i]+dx;
+  let j=0,best=1e9;d.cx.forEach((x,k)=>{const v=Math.abs(x-c);if(v<best){best=v;j=k}});
+  d.j=j;
+  d.btns.forEach((b,k)=>{
+    if(k===d.i){b.style.transform=`translateX(${dx}px)`;return}
+    let to=k;if(d.i<j&&k>d.i&&k<=j)to=k-1;else if(j<d.i&&k>=j&&k<d.i)to=k+1;
+    b.style.transform=to===k?"":`translateX(${d.cx[to]-d.cx[k]}px)`;
+  });
+},{passive:false});
+document.addEventListener("touchmove",e=>{if(dmDrag)e.preventDefault()},{passive:false});
+document.addEventListener("contextmenu",e=>{if(e.target.closest(".dmx #hand"))e.preventDefault()});
+function dmEndDrag(e){
+  if(dmPress&&e.pointerId===dmPress.id){clearTimeout(dmPress.timer);dmPress=null}
+  const d=dmDrag;if(!d||e.pointerId!==d.id)return;
+  dmDrag=null;dmSkipClick=true;setTimeout(()=>{dmSkipClick=false},700);
+  if(d.j!==d.i){const ids=d.btns.map(b=>b.dataset.tile);const [t]=ids.splice(d.i,1);ids.splice(d.j,0,t);dmOrder.ids=ids}
+  d.btns.forEach(b=>{b.style.transform="";b.classList.remove("dragging","lift")});
+  lastHTML="";render();
+}
+document.addEventListener("pointerup",dmEndDrag);
+document.addEventListener("pointercancel",dmEndDrag);
 function onTile(t,el){
   if(!room||room.status!=="playing"||!isDm(room))return;
   const myTurn=dmIsMyTurn(room);
