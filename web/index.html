@@ -580,6 +580,9 @@ function dmEndRound(s,winner,why){
   return s;
 }
 function dmResetScores(s){s.points={};s.wins={};s.tpoints=[0,0];s.twins=[0,0];s.matchOver=false;s.matchWinner=null}
+// The first tile of a round may come from either partner of the team that won the last round.
+const dmMayLead=(s,pid)=>!!(s.openStart&&!(s.line||[]).length&&s.openStart.includes(pid));
+const dmIsMyTurn=s=>s.status==="playing"&&!inHandoff()&&(s.players[s.turn]?.id===myId||dmMayLead(s,myId));
 const dmOps={
   start(s){
     if(s.matchOver){s.points={};s.wins={};s.tpoints=[0,0];s.twins=[0,0];s.matchOver=false;s.matchWinner=null;s.lastWinner=null}
@@ -598,12 +601,20 @@ const dmOps={
       let best=-1;
       s.players.forEach((p,i)=>{for(const t of s.hands[p.id]){const [a,b]=tileNums(t);const v=a===b?100+a:a+b;if(v>best){best=v;start=i}}});
     }
+    // With teams, after a team wins a round either partner may lead the next one.
+    s.openStart=null;
+    if(s.teamsOn&&start>=0&&s.lastWinner&&s.teamOf[s.lastWinner]!=null){
+      const k=s.teamOf[s.lastWinner];s.openStart=s.players.filter(p=>s.teamOf[p.id]===k).map(p=>p.id);
+      if(s.players[start].bot){const h=s.players.findIndex(p=>s.teamOf[p.id]===k&&!p.bot);if(h>=0)start=h}  // a person, not a bot, holds the turn
+    }
     s.turn=Math.max(0,start);s.tid=(s.tid||0)+1;
     s.drew=false;s.drawn=null;s.draws=0;s.vulnerable=null;s.winner=null;s.status="playing";
-    s.msg="الجولة "+s.round+" بدأت — "+s.players[s.turn].name+" يبدأ";return s;
+    s.msg="الجولة "+s.round+" بدأت — "+(s.openStart?"الفريق "+TEAM_NAME[s.teamOf[s.openStart[0]]]+" يبدأ (أي حد فيهم)":s.players[s.turn].name+" يبدأ");return s;
   },
   play(s,pid,t,side){
+    if(s&&s.status==="playing"&&dmMayLead(s,pid))s.turn=s.players.findIndex(p=>p.id===pid);
     if(!s||s.status!=="playing"||s.players[s.turn].id!==pid)return null;
+    s.openStart=null;
     const h=s.hands[pid];const i=h.indexOf(t);if(i<0)return null;
     const sides=dmSides(t,s);if(!sides.length)return null;
     if(!sides.includes(side))side=sides[0];
@@ -714,6 +725,7 @@ function onState(code,payload){
     if(room.status==="playing"){
       const cur=room.players[room.turn]?.id;
       if(cur===myId&&prevTurn!==myId)buzzTurn();
+      else if(cur!==myId&&prevTurn===null&&isDm(room)&&dmMayLead(room,myId))buzzTurn();  // my partner and I may both lead
       if(cur!==myId)saidOne=false;
     }
   }
@@ -1022,7 +1034,7 @@ function snakeLayout(line,Wu){
 function chainHTML(s){
   const line=s.line||[];
   if(!line.length)return `<p class="chain-empty">الترابيزة فاضية — ${esc(s.players[s.turn]?.name||"")} يبدأ</p>`;
-  const myTurn=s.status==="playing"&&s.players[s.turn]?.id===myId&&!inHandoff();
+  const myTurn=dmIsMyTurn(s);
   const sel=myTurn&&pendingTile?dmSides(pendingTile,s):[];
   const [pa,pb]=pendingTile?tileNums(pendingTile):[0,0];
   const [eL,eR]=dmEnds(s);
@@ -1063,10 +1075,11 @@ function dmPanelHTML(s,p,turn){
 function dmGameHTML(){
   const s=room;const players=s.players;const meIn=players.some(p=>p.id===myId);
   const gap=s.status==="playing"&&inHandoff();const turnIdx=gap?handoffFrom:s.turn;
-  const cur=players[s.turn]||{};const myTurn=s.status==="playing"&&!gap&&cur.id===myId;
+  const cur=players[s.turn]||{};const myTurn=!gap&&dmIsMyTurn(s);
+  const lead=s.status==="playing"&&dmMayLead(s,cur.id)?s.openStart:null;
   const hand=meIn?(s.hands[myId]||[]).slice().sort((x,y)=>pips(x)-pips(y)):[];
   const canPlay=hand.some(t=>dmSides(t,s).length);
-  const status=s.status!=="playing"?"":gap?esc(s.msg||"…"):myTurn?(pendingTile?"دوس على الطرف اللي عايز تنزّل فيه":canPlay?"دورك! نزّل حجر":s.deck.length?"معاكش لعب… بنسحبلك من السوق":"معاكش لعب… هتعدّي"):"دور "+esc(cur.name);
+  const status=s.status!=="playing"?"":gap?esc(s.msg||"…"):myTurn?(pendingTile?"دوس على الطرف اللي عايز تنزّل فيه":lead?"إنت أو شريكك تبدأ — نزّل أي حجر":canPlay?"دورك! نزّل حجر":s.deck.length?"معاكش لعب… بنسحبلك من السوق":"معاكش لعب… هتعدّي"):lead?"الفريق "+TEAM_NAME[s.teamOf[lead[0]]]+" يبدأ — "+lead.map(id=>esc(nameOf(s,id))).join(" أو "):"دور "+esc(cur.name);
   // You sit at the bottom; the others go along the top in playing order (next player on the left).
   const n=players.length;const base=Math.max(0,players.findIndex(p=>p.id===myId));
   const order=[];for(let k=1;k<n;k++)order.push((base+k)%n);
@@ -1409,7 +1422,7 @@ document.addEventListener("click",e=>{
 });
 function onTile(t,el){
   if(!room||room.status!=="playing"||!isDm(room))return;
-  const myTurn=room.players[room.turn]?.id===myId&&!inHandoff();
+  const myTurn=dmIsMyTurn(room);
   const no=m=>{toast(m);el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")};
   if(!myTurn)return no("استنى دورك");
   const sides=dmSides(t,room);
