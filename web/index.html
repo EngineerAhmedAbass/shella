@@ -117,6 +117,8 @@ input::placeholder{color:rgba(245,233,200,.4)}
 .tile.big{--u:clamp(28px,8.6vw,38px)}
 .tile.end{box-shadow:0 0 0 2px var(--gold-solid),0 0 10px rgba(226,193,90,.7)}
 .tile-btn{background:none;border:0;padding:0;margin:0;cursor:pointer;flex:none;border-radius:8px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.awayb{font-style:normal;font-size:.85em}
+.awayt{font-family:var(--font);font-size:.72em;font-weight:600;color:#f3d98a}
 .tile-btn.dragging{transition:transform .18s ease}
 .tile-btn.dragging.lift{transition:none;position:relative;z-index:5}
 .tile-btn.lift .tile{transform-origin:50% 100%;transform:translateY(-9px) scale(1.05)!important;box-shadow:0 14px 26px rgba(0,0,0,.6),0 0 0 2px var(--gold-solid)!important}
@@ -533,7 +535,7 @@ const ops={
     if(!s)return null;
     const same=q=>q.name===name&&(!look||(q.pic===look.pic&&q.av===look.av));
     const p=s.players.find(p=>p.id===pid);
-    if(p){if(same(p))return null;p.name=name;Object.assign(p,look);return s}
+    if(p){if(p.away){p.away=false;if(s.missed)delete s.missed[pid];p.name=name;Object.assign(p,look);s.msg=name+" رجع مكانه";return s}if(same(p))return null;p.name=name;Object.assign(p,look);return s}
     s.waiting=s.waiting||[];
     const w=s.waiting.find(p=>p.id===pid);
     if(s.status==="playing"){if(w){if(same(w))return null;w.name=name;Object.assign(w,look);return s}if(s.players.length+s.waiting.length>=maxPlayers(s))return null;s.waiting.push({id:pid,name,...look});s.msg=name+" مستني الجولة الجاية";return s}
@@ -613,12 +615,19 @@ const ops={
   // The turn timer ran out: the turn passes to the next player. "tid" pins it to that exact turn.
   timeout(s,pid,tid){
     if(!s||s.status!=="playing"||(s.tid||0)!==tid||!s.players.some(p=>p.id===pid))return null;
-    if(isDm(s))return dmOps.timeout(s);
+    if(isDm(s)){
+      const cur=s.players[s.turn];const n=((s.missed||{})[cur.id]||0)+1;
+      const out=dmOps.timeout(s);if(!out)return out;
+      if(!cur.bot&&!cur.away){out.missed=out.missed||{};out.missed[cur.id]=n;
+        if(n>=2)dmOps.away(out,cur.id," مش موجود");}
+      return out;
+    }
     const cur=s.players[s.turn];s.drew=false;s.drawn=null;s.draws=0;s.vulnerable=null;
     s.turn=nextTurn(s,1);s.msg="خلص وقت "+cur.name+" والدور عدّى";return s;
   },
   leave(s,pid){
     if(!s)return null;
+    if(isDm(s)&&s.status!=="lobby"&&s.players.some(p=>p.id===pid&&!p.bot))return dmOps.away(s,pid," خرج");
     s.waiting=(s.waiting||[]).filter(p=>p.id!==pid);
     const idx=s.players.findIndex(p=>p.id===pid);
     if(idx<0)return s;
@@ -698,7 +707,19 @@ function dmResetScores(s){s.points={};s.wins={};s.tpoints=[0,0];s.twins=[0,0];s.
 // The first tile of a round may come from either partner of the team that won the last round.
 const dmMayLead=(s,pid)=>!!(s.openStart&&!(s.line||[]).length&&s.openStart.includes(pid));
 const dmIsMyTurn=s=>s.status==="playing"&&!inHandoff()&&(s.players[s.turn]?.id===myId||dmMayLead(s,myId));
+const dmDoubles=h=>h.filter(t=>{const [a,b]=tileNums(t);return a===b}).length;
 const dmOps={
+  // A player left (or missed two turns in a row) mid-match: keep the seat, hand and team; a bot plays it until they come back.
+  away(s,pid,why){
+    const p=s.players.find(p=>p.id===pid);if(!p||p.bot||p.away)return null;
+    p.away=true;s.waiting=(s.waiting||[]).filter(q=>q.id!==pid);
+    if(s.host===pid){const h=s.players.concat(s.waiting).find(q=>!q.bot&&!q.away);if(h)s.host=h.id}
+    s.msg=p.name+why+" — بوت هيكمّل مكانه لحد ما يرجع";return s;
+  },
+  back(s,pid){
+    const p=s.players.find(p=>p.id===pid);if(!p||!p.away)return null;
+    p.away=false;if(s.missed)delete s.missed[pid];s.msg=p.name+" رجع مكانه";return s;
+  },
   start(s){
     if(s.matchOver){s.points={};s.wins={};s.tpoints=[0,0];s.twins=[0,0];s.matchOver=false;s.matchWinner=null;s.lastWinner=null}
     s.teamsOn=dmSettings(s).teams&&s.players.length===4;
@@ -707,8 +728,11 @@ const dmOps={
       const a=s.players.filter(p=>s.teamOf[p.id]===0),b=s.players.filter(p=>s.teamOf[p.id]===1);
       s.players=[a[0],b[0],a[1],b[1]];
     }
-    s.deck=dmSet();s.hands={};
-    for(const p of s.players)s.hands[p.id]=s.deck.splice(-DM_HAND,DM_HAND);
+    // Nobody may be dealt 5 doubles or more: deal again until that is so.
+    let redeal=-1;
+    do{s.deck=dmSet();s.hands={};for(const p of s.players)s.hands[p.id]=s.deck.splice(-DM_HAND,DM_HAND);redeal++}
+    while(redeal<50&&s.players.some(p=>dmDoubles(s.hands[p.id])>=5));
+    s.missed={};
     s.line=[];s.passes=0;s.dir=1;s.round=(s.round||0)+1;
     // The last winner starts; the first round goes to whoever holds the biggest double (or biggest tile).
     let start=s.players.findIndex(p=>p.id===s.lastWinner);
@@ -720,13 +744,14 @@ const dmOps={
     s.openStart=null;
     if(s.teamsOn&&start>=0&&s.lastWinner&&s.teamOf[s.lastWinner]!=null){
       const k=s.teamOf[s.lastWinner];s.openStart=s.players.filter(p=>s.teamOf[p.id]===k).map(p=>p.id);
-      if(s.players[start].bot){const h=s.players.findIndex(p=>s.teamOf[p.id]===k&&!p.bot);if(h>=0)start=h}  // a person, not a bot, holds the turn
+      if(s.players[start].bot||s.players[start].away){const h=s.players.findIndex(p=>s.teamOf[p.id]===k&&!p.bot&&!p.away);if(h>=0)start=h}  // a person, not a bot, holds the turn
     }
     s.turn=Math.max(0,start);s.tid=(s.tid||0)+1;
     s.drew=false;s.drawn=null;s.draws=0;s.vulnerable=null;s.winner=null;s.status="playing";
-    s.msg="الجولة "+s.round+" بدأت — "+(s.openStart?teamLabel(s,s.teamOf[s.openStart[0]])+" يبدأ (أي حد فيهم)":s.players[s.turn].name+" يبدأ");return s;
+    s.msg="الجولة "+s.round+" بدأت — "+(s.openStart?teamLabel(s,s.teamOf[s.openStart[0]])+" يبدأ (أي حد فيهم)":s.players[s.turn].name+" يبدأ")+(redeal?" · اتوزع تاني — كان في حد معاه ٥ دبل":"");return s;
   },
   play(s,pid,t,side){
+    if(s&&s.missed)delete s.missed[pid];
     if(s&&s.status==="playing"&&dmMayLead(s,pid))s.turn=s.players.findIndex(p=>p.id===pid);
     if(!s||s.status!=="playing"||s.players[s.turn].id!==pid)return null;
     s.openStart=null;
@@ -745,6 +770,7 @@ const dmOps={
   },
   // No tile fits: draw from the market until one does. If the market runs out first, the turn passes.
   draw(s,pid){
+    if(s&&s.missed)delete s.missed[pid];
     if(!s||s.status!=="playing"||s.players[s.turn].id!==pid||dmCanPlay(s,pid)||!s.deck.length)return null;
     const h=s.hands[pid];let n=0;
     while(s.deck.length&&!h.some(t=>dmSides(t,s).length)){h.push(s.deck.pop());n++}
@@ -753,6 +779,7 @@ const dmOps={
     s.msg=me+" سحب "+n+" والسوق خلص";return dmOps.pass(s,pid,true);
   },
   pass(s,pid,force){
+    if(s&&s.missed)delete s.missed[pid];
     if(!s||s.status!=="playing"||s.players[s.turn].id!==pid)return null;
     if(!force&&(dmCanPlay(s,pid)||s.deck.length))return null;
     s.passes=(s.passes||0)+1;
@@ -806,7 +833,7 @@ const dmOps={
 };
 window.__shellaDm={ops:dmOps,sides:dmSides}; // used by the automated tests
 // The room owner: whoever made the room, or the first human still in it if the owner left.
-function hostOf(s){const all=s.players.concat(s.waiting||[]);if(all.some(p=>p.id===s.host&&!p.bot))return s.host;return (all.find(p=>!p.bot)||{}).id}
+function hostOf(s){const all=s.players.concat(s.waiting||[]);if(all.some(p=>p.id===s.host&&!p.bot&&!p.away))return s.host;return (all.find(p=>!p.bot&&!p.away)||{}).id}
 window.__shellaOps=ops; // used by the automated tests
 
 /* ---------- network ---------- */
@@ -849,6 +876,7 @@ function onState(code,payload){
       if(cur!==myId)saidOne=false;
     }
   }
+  if(wantBack&&room){wantBack=false;if(meAwayNow()&&document.visibilityState!=="hidden")setTimeout(comeBack,200)}
   // A join can be lost when two people join at the same moment: try again.
   if(joinIntent&&room&&!room.players.some(p=>p.id===myId)&&!(room.waiting||[]).some(p=>p.id===myId)){
     setTimeout(()=>{if(joinIntent&&room&&!room.players.some(p=>p.id===myId)&&!(room.waiting||[]).some(p=>p.id===myId))mutate(s=>ops.join(s,myId,myName,myLook()))},300+Math.random()*700);
@@ -864,7 +892,13 @@ function connect(){
   client.on("error",()=>{});
   client.on("message",(topic,msg)=>{if(!lan)onState(topic.slice(TOPIC.length),msg.toString())});
 }
+let wantBack=false;
+const meAwayNow=()=>room&&isDm(room)&&room.status!=="lobby"&&(room.players.find(p=>p.id===myId)||{}).away;
+function comeBack(){if(meAwayNow()&&online)mutate(s=>dmOps.back(s,myId))}
+document.addEventListener("pointerdown",()=>comeBack(),true);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")comeBack()});
 function enterRoom(code){
+  wantBack=true;
   if(roomCode&&client)client.unsubscribe(TOPIC+roomCode);
   lanLeave();online=mqttUp;
   roomCode=code;room=null;roomLoaded=false;store.set("shella.room",code);
@@ -1214,7 +1248,7 @@ function dmPanelHTML(s,p,turn){
   const ring=turn?`<svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle class="rbg" cx="25" cy="25" r="23"/><circle id="tring" class="rfg" cx="25" cy="25" r="23" pathLength="100"/></svg><span class="tnum" id="tnum"></span>`:"";
   return `<div class="pp ${turn?"turn":""} ${mine?"me":""} ${team>=0?"team"+team:""}" role="listitem" aria-label="${esc(p.name)}، ${c} حجارة${turn?"، عليه الدور":""}">
     <div class="dav ${hasPic(p)?"has-pic":"emo"}">${avOf(p)}${ring}<span class="dcnt">${c}</span></div>
-    <div class="plate">${team>=0?`<span class="tl">${esc(teamLabel(s,team))}</span>`:""}<span class="pn">${mine?"إنت":esc(p.name)}</span><span class="ps">${score}</span></div>
+    <div class="plate">${team>=0?`<span class="tl">${esc(teamLabel(s,team))}</span>`:""}<span class="pn">${mine?"إنت":esc(p.name)}${p.away?' <i class="awayb">🤖</i>':""}</span><span class="ps">${score}${p.away?'<small class="awayt"> · بوت مكانه</small>':""}</span></div>
   </div>`;
 }
 function dmGameHTML(){
@@ -1224,7 +1258,8 @@ function dmGameHTML(){
   const lead=s.status==="playing"&&dmMayLead(s,cur.id)?s.openStart:null;
   const hand=meIn?dmHandOrder(s,s.hands[myId]||[]):[];
   const canPlay=hand.some(t=>dmSides(t,s).length);
-  const status=s.status!=="playing"?"":gap?esc(s.msg||"…"):myTurn?(pendingTile?"دوس على الطرف اللي عايز تنزّل فيه":lead?"إنت أو شريكك تبدأ — نزّل أي حجر":canPlay?"دورك! نزّل حجر":s.deck.length?"معاكش لعب… بنسحبلك من السوق":"معاكش لعب… هتعدّي"):lead?esc(teamLabel(s,s.teamOf[lead[0]]))+" يبدأ — "+lead.map(id=>esc(nameOf(s,id))).join(" أو "):"دور "+esc(cur.name);
+  const meAway=meIn&&(players.find(p=>p.id===myId)||{}).away;
+  const status=s.status!=="playing"?"":meAway?"بوت بيلعب مكانك — دوس في أي حتة عشان ترجع":gap?esc(s.msg||"…"):myTurn?(pendingTile?"دوس على الطرف اللي عايز تنزّل فيه":lead?"إنت أو شريكك تبدأ — نزّل أي حجر":canPlay?"دورك! نزّل حجر":s.deck.length?"معاكش لعب… بنسحبلك من السوق":"معاكش لعب… هتعدّي"):lead?esc(teamLabel(s,s.teamOf[lead[0]]))+" يبدأ — "+lead.map(id=>esc(nameOf(s,id))).join(" أو "):"دور "+esc(cur.name);
   // You sit at the bottom; the others go along the top in playing order (next player on the left).
   const n=players.length;const base=Math.max(0,players.findIndex(p=>p.id===myId));
   const order=[];for(let k=1;k<n;k++)order.push((base+k)%n);
@@ -1446,7 +1481,7 @@ function botMove(s,bot){
 let botRev=-1,botRevAt=0,botDone=-1,catchDone=-1;
 function botTick(){
   if(!room||room.status!=="playing"||!online)return;
-  const humans=room.players.filter(p=>!p.bot);
+  const humans=room.players.filter(p=>!p.bot&&!p.away);
   if(!humans.some(p=>p.id===myId))return;
   if(room.rev!==botRev){botRev=room.rev;botRevAt=Date.now()}
   if(botDone===room.rev||inHandoff())return;
@@ -1462,7 +1497,7 @@ function botTick(){
       if(Math.random()<.6){botDone=room.rev;mutate(s=>ops.catchOne(s,catcher.id));return}
     }
   }
-  if(!cur||!cur.bot||waited<due)return;
+  if(!cur||!(cur.bot||cur.away)||waited<due)return;
   botDone=room.rev;
   mutate(s=>botMove(s,cur.id));
 }
@@ -1641,7 +1676,7 @@ function act(a,id){
     // The owner of a Wi-Fi room is its server, so leaving closes the room for everyone.
     if(lan&&lan.owner){if(online)publish(null)}
     else if(room){const s=JSON.parse(JSON.stringify(room));const out=ops.leave(s,myId);
-      if(out&&online){if(!out.players.some(p=>!p.bot)&&!(out.waiting||[]).length)publish(null);else{out.rev=(room.rev||0)+1;out.by=myId;out.updatedAt=Date.now();publish(out)}}}
+      if(out&&online){if(!out.players.some(p=>!p.bot&&!p.away)&&!(out.waiting||[]).length)publish(null);else{out.rev=(room.rev||0)+1;out.by=myId;out.updatedAt=Date.now();publish(out)}}}
     exitRoom();return}
   if(a==="copy"){const t=room?room.code:"";try{navigator.clipboard.writeText(t).then(()=>toast("الكود اتنسخ"),()=>toast("الكود: "+t))}catch(e){toast("الكود: "+t)}return}
   if(a==="share"){const t="تعالى نلعب ترفيه العيلة 🎴 كود الأوضة: "+(room?room.code:"");if(native&&native.share)native.share(t);else toast(t);return}
