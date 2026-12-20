@@ -707,6 +707,24 @@ function dmResetScores(s){s.points={};s.wins={};s.tpoints=[0,0];s.twins=[0,0];s.
 // The first tile of a round may come from either partner of the team that won the last round.
 const dmMayLead=(s,pid)=>!!(s.openStart&&!(s.line||[]).length&&s.openStart.includes(pid));
 const dmIsMyTurn=s=>s.status==="playing"&&!inHandoff()&&(s.players[s.turn]?.id===myId||dmMayLead(s,myId));
+// Blocked: the market is empty and no one holds a tile that fits.
+const dmBlocked=s=>(s.line||[]).length>0&&!s.deck.length&&s.players.every(p=>!dmCanPlay(s,p.id));
+// The lightest single hand wins; with teams, that player's whole team wins.
+// A tie for lightest between the two teams goes to the lighter team total; a full tie is a draw.
+function dmBlockEnd(s){
+  const ind=s.players.map(p=>({id:p.id,n:handPips(s.hands[p.id])})).sort((x,y)=>x.n-y.n);
+  const low=ind[0].n,lows=ind.filter(x=>x.n===low);
+  if(teamsOn(s)){
+    const ks=new Set(lows.map(x=>s.teamOf[x.id]));
+    if(ks.size===1){const w=lows[0].id;return dmEndRound(s,w,"اللعب اتقفل — "+nameOf(s,w)+" أقل واحد ("+low+" نقط)")}
+    const a=teamPips(s,0),b=teamPips(s,1);
+    if(a===b)return dmEndRound(s,null,"اللعب اتقفل والنقط متعادلة");
+    const k=a<b?0:1;const w=lows.find(x=>s.teamOf[x.id]===k).id;
+    return dmEndRound(s,w,"اللعب اتقفل وأقل رقم متعادل — "+teamLabel(s,k)+" مجموعه أقل");
+  }
+  const w=lows.length>1?null:lows[0].id;
+  return dmEndRound(s,w,w?"اللعب اتقفل، وأقل نقط مع "+nameOf(s,w):"اللعب اتقفل والنقط متعادلة");
+}
 const dmDoubles=h=>h.filter(t=>{const [a,b]=tileNums(t);return a===b}).length;
 const dmOps={
   // A player left (or missed two turns in a row) mid-match: keep the seat, hand and team; a bot plays it until they come back.
@@ -766,6 +784,7 @@ const dmOps={
     s.passes=0;
     const me=nameOf(s,pid);
     if(!h.length)return dmEndRound(s,pid,me+" خلّص حجارته وكسب الجولة!");
+    if(dmBlocked(s))return dmBlockEnd(s);  // nobody can play any more: end it now, no one-by-one passing
     s.turn=nextTurn(s,1);s.msg=me+" نزّل "+tileName(t);return s;
   },
   // No tile fits: draw from the market until one does. If the market runs out first, the turn passes.
@@ -784,17 +803,7 @@ const dmOps={
     if(!force&&(dmCanPlay(s,pid)||s.deck.length))return null;
     s.passes=(s.passes||0)+1;
     if(!force)s.msg=nameOf(s,pid)+" معهوش لعب وعدّى";
-    // Nobody can play: the game is blocked and the lightest hand wins.
-    if(s.passes>=s.players.length){
-      if(teamsOn(s)){
-        const a=teamPips(s,0),b=teamPips(s,1);
-        const w=a===b?null:s.players.find(p=>s.teamOf[p.id]===(a<b?0:1)).id;
-        return dmEndRound(s,w,w?"اللعب اتقفل، وأقل نقط مع "+teamLabel(s,s.teamOf[w]):"اللعب اتقفل والنقط متعادلة");
-      }
-      const sums=s.players.map(p=>({id:p.id,n:handPips(s.hands[p.id])})).sort((x,y)=>x.n-y.n);
-      const w=sums.length>1&&sums[0].n===sums[1].n?null:sums[0].id;
-      return dmEndRound(s,w,w?"اللعب اتقفل، وأقل نقط مع "+nameOf(s,w):"اللعب اتقفل والنقط متعادلة");
-    }
+    if(s.passes>=s.players.length||dmBlocked(s))return dmBlockEnd(s);
     s.turn=nextTurn(s,1);return s;
   },
   setting(s,pid,key,val){
@@ -1023,7 +1032,7 @@ function dmRulesHTML(){
     <li>نزّل حجر عليه نفس رقم أي طرف من طرفين السلسلة. لو ينفع على الطرفين اللعبة هتسألك.</li>
     <li>معاكش لعب؟ اللعبة بتسحبلك من السوق لحد ما يطلعلك لعب. لو السوق خلص بتعدّي.</li>
     <li>أول واحد يخلّص حجارته يكسب، وياخد مجموع النقط اللي فاضلة مع الباقيين.</li>
-    <li>لو محدش قادر يلعب، اللعب بيتقفل واللي معاه أقل نقط يكسب.</li>
+    <li>لو محدش قادر يلعب، اللعب بيتقفل على طول واللي معاه أقل نقط يكسب. في الفرق: فريق اللاعب اللي معاه أقل نقط هو اللي يكسب.</li>
     <li>أول جولة يبدأها اللي معاه أكبر دبل، وبعد كده اللي كسب الجولة اللي فاتت.</li>
   </ul>`;
 }
@@ -1338,7 +1347,7 @@ function dmOverHTML(){
     return `<div class="ro-row ${team>=0?"team"+team:""} ${p.id===w?"win":""}" style="--k:${k}">
       <span class="ro-av">${avOf(p)}</span>
       <span class="ro-name">${p.id===myId?"إنت":esc(p.name)}${p.id===w?" 👑":""}</span>
-      <span class="ro-tiles">${h.length?tiles:'<b class="ro-done">خلّص حجارته ✓</b>'}</span>
+      <span class="ro-tiles">${h.length?(p.id===w?'<b class="ro-done">أقل نقط ✓</b> ':"")+tiles:'<b class="ro-done">خلّص حجارته ✓</b>'}</span>
       <span class="ro-pips ${gives&&mode!=="rounds"?"gives":""}">${h.length?pp:"—"}</span>
     </div>`}).join("");
   const box=(id,name,sub,total,won,cls)=>{
